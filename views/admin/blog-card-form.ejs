@@ -1,0 +1,69 @@
+<%- include('partials/head', { active: 'blog', title: (card && card.id ? t('admin.editBlogCard') : t('admin.newBlogCard')) }) %>
+
+<div class="max-w-2xl mx-auto px-4 py-8">
+  <h1 class="text-2xl font-black text-ink mb-6">
+    <%= card && card.id ? t('admin.editBlogCard') : t('admin.newBlogCard') %>
+  </h1>
+
+  <% if (error) { %>
+    <div class="mb-4 px-4 py-3 bg-red-50 text-red-700 border border-red-200 rounded-lg text-sm"><%= error %></div>
+  <% } %>
+
+  <form action="/admin/blog/cards" method="post" class="bg-white rounded-xl border border-gray-200 p-6 space-y-5">
+    <input type="hidden" name="id" value="<%= card && card.id ? card.id : '' %>" />
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+      <div>
+        <label class="block text-sm font-semibold text-ink mb-1.5"><%= t('admin.blogIcon') %></label>
+        <input type="text" name="icon" value="<%= card.icon || '' %>" placeholder="🐧"
+          class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+        <p class="text-xs text-gray-400 mt-1"><%= t('admin.blogIconHint') %></p>
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-ink mb-1.5"><%= t('admin.blogSort') %></label>
+        <input type="number" name="sort" value="<%= card.sort || 0 %>" min="0"
+          class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-sm font-semibold text-ink mb-1.5"><%= t('admin.blogLabelZh') %> <span class="text-red-500">*</span></label>
+      <input type="text" name="label_zh" value="<%= card.label_zh || '' %>" required
+        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+    </div>
+
+    <div>
+      <label class="block text-sm font-semibold text-ink mb-1.5"><%= t('admin.blogLabelEn') %></label>
+      <input type="text" name="label_en" value="<%= card.label_en || '' %>"
+        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+    </div>
+
+    <div>
+      <label class="block text-sm font-semibold text-ink mb-1.5"><%= t('admin.blogUrl') %></label>
+      <input type="text" name="url" value="<%= card.url || '' %>" placeholder="/nav"
+        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40 font-mono text-sm" />
+      <p class="text-xs text-gray-400 mt-1"><%= t('admin.blogUrlHint') %></p>
+    </div>
+
+    <div>
+      <label class="block text-sm font-semibold text-ink mb-1.5"><%= t('admin.blogColor') %></label>
+      <select name="color" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40">
+        <% colors.forEach(function(c){ %>
+          <option value="<%= c.key %>" <%= card.color === c.key ? 'selected' : '' %>><%= c.key %> · <%= lang === 'en' ? c.label_en : c.label_zh %></option>
+        <% }) %>
+      </select>
+    </div>
+
+    <label class="flex items-center gap-2 text-sm text-ink">
+      <input type="checkbox" name="enabled" value="1" <%= card.enabled ? 'checked' : '' %> class="w-4 h-4 rounded border-gray-300" />
+      <%= t('admin.blogEnabled') %>
+    </label>
+
+    <div class="flex items-center gap-3 pt-2">
+      <button type="submit" class="px-5 py-2 bg-teal text-white text-sm font-semibold rounded-lg hover:bg-teal-hover transition"><%= t('common.save') %></button>
+      <a href="/admin/blog" class="text-sm text-gray-500 hover:text-ink"><%= t('common.back') %></a>
+    </div>
+  </form>
+</div>
+
+<%- include('partials/foot') %>

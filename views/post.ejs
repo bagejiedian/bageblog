@@ -1,0 +1,159 @@
+<%- include('partials/header') %>
+
+<% const titlePx = Number(post.title_size) || 0; %>
+<% const bodyPx = Number(post.body_size) || 0; %>
+<% const imgPct = Number(post.image_size) || 100; %>
+<% const videoPct = Number(post.video_size) || 100; %>
+<% if (imgPct < 100 || videoPct < 100) { %>
+<style>
+  <% if (imgPct < 100) { %>.post-body img { max-width: <%= imgPct %>%; }<% } %>
+  <% if (videoPct < 100) { %>.post-body .video-embed { width: <%= videoPct %>%; }<% } %>
+</style>
+<% } %>
+<article class="max-w-5xl mx-auto px-4 py-10">
+  <% if (Number(post.show_cover) !== 0) { %>
+  <div class="w-full aspect-[16/9] rounded-2xl shadow-sm mb-8 overflow-hidden bg-gradient-to-br from-teal via-teal-hover to-ink flex items-center justify-center">
+    <% if (post.cover) { %>
+      <img src="<%= post.cover %>" alt="" class="w-full h-full object-cover" onerror="this.style.display='none'" />
+    <% } else { %>
+      <div class="text-center text-white px-4">
+        <div class="text-5xl mb-2">🐦</div>
+        <div class="text-xl font-black"><%= pick(settings,'site_name') %></div>
+      </div>
+    <% } %>
+  </div>
+  <% } %>
+
+  <div class="flex flex-wrap items-center gap-3 text-sm text-gray-500 mb-3">
+    <% if (post.cat_slug) { %>
+      <a href="/category/<%= post.category_id %>" class="text-teal font-semibold hover:underline"><%= pick(post,'cat_name') %></a>
+    <% } %>
+    <span>·</span>
+    <span><%= (post.created_at||'').slice(0,10) %></span>
+    <span>·</span>
+    <span><%= t('post.by') %> <%= post.author_name || '八哥' %></span>
+    <span>·</span>
+    <span><%= post.views || 0 %> <%= t('home.views') %></span>
+  </div>
+
+  <h1 class="text-3xl md:text-4xl font-black text-ink leading-tight"<% if (titlePx) { %> style="font-size: <%= titlePx %>px;"<% } %>>
+    <%= pick(post,'title') %>
+    <% if (titleFallback) { %><span class="text-sm font-normal text-gray-400 ml-2"><%= t('post.fallbackNote') %></span><% } %>
+  </h1>
+
+  <% if (contentFallback) { %>
+    <div class="mt-4 text-sm text-amber-600 bg-amber-50 px-4 py-2 rounded-lg"><%= t('post.fallbackNote') %></div>
+  <% } %>
+
+  <div class="prose post-body mt-8 max-w-none"<% if (bodyPx) { %> style="font-size: <%= bodyPx %>px;"<% } %>>
+    <%- contentHtml %>
+  </div>
+</article>
+
+<!-- RELATED -->
+<% if (related && related.length) { %>
+<section class="max-w-6xl mx-auto px-4 py-12 border-t border-gray-100">
+  <h2 class="text-xl font-black text-ink mb-6"><%= t('post.related') %></h2>
+  <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <% related.forEach(function(p){ %>
+      <%- include('partials/post-card', { post: p }) %>
+    <% }) %>
+  </div>
+</section>
+<% } %>
+
+<!-- COMMENTS -->
+<section class="max-w-5xl mx-auto px-4 py-12 border-t border-gray-100">
+  <h2 class="text-xl font-black text-ink mb-6"><%= t('post.comments') %> (<%= comments.length %>)</h2>
+
+  <% if (currentUser) { %>
+    <form action="/posts/<%= post.id %>/comments" method="post" class="mb-8">
+      <textarea name="content" required rows="3" placeholder="<%= t('post.commentPlaceholder') %>"
+        class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal/40 resize-none"></textarea>
+      <button class="mt-3 px-5 py-2 rounded-full bg-teal text-white font-semibold hover:bg-teal-hover" type="submit"><%= t('post.submitComment') %></button>
+    </form>
+  <% } else { %>
+    <div class="mb-8 text-sm text-gray-500 bg-gray-50 px-4 py-3 rounded-xl">
+      <%= t('post.loginToComment') %>
+      <a href="/login?next=/post/<%= post.id %>" class="text-teal font-medium hover:underline"><%= t('nav.login') %></a>
+    </div>
+  <% } %>
+
+  <div class="space-y-4">
+    <% if (comments.length === 0) { %>
+      <p class="text-gray-400 text-sm py-6 text-center"><%= t('post.noComments') %></p>
+    <% } %>
+    <% comments.forEach(function(c){ %>
+      <div class="bg-white border border-gray-100 rounded-xl p-4">
+        <div class="flex items-center justify-between mb-1">
+          <div class="flex items-center gap-2 text-sm">
+            <span class="font-semibold text-ink"><%= c.author_name %></span>
+            <% if (c.author_role === 'admin') { %><span class="text-xs bg-teal-soft text-teal-hover px-1.5 py-0.5 rounded">Admin</span><% } %>
+            <span class="text-gray-400 text-xs"><%= (c.created_at||'').replace('T',' ').slice(0,16) %></span>
+          </div>
+          <% if (currentUser && (currentUser.role === 'admin' || currentUser.id === c.user_id)) { %>
+            <form action="/comments/<%= c.id %>/delete" method="post" onsubmit="return confirm('<%= t('common.confirmDelete') %>')">
+              <input type="hidden" name="next" value="/post/<%= post.id %>" />
+              <button class="text-xs text-gray-400 hover:text-red-500" type="submit"><%= t('post.deleteComment') %></button>
+            </form>
+          <% } %>
+        </div>
+        <p class="text-body whitespace-pre-wrap break-words"><%= c.content %></p>
+      </div>
+    <% }) %>
+  </div>
+</section>
+
+<script>
+(function () {
+  var COPY = '<%= t("cmd.copy") %>';
+  var COPIED = '<%= t("about.copied") %>';
+
+  function fallbackCopy(text, done) {
+    var area = document.createElement('textarea');
+    area.value = text;
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(area);
+    done();
+  }
+
+  document.querySelectorAll('.prose pre').forEach(function (pre) {
+    if (pre.parentNode && pre.parentNode.classList.contains('code-block-wrap')) return;
+
+    var wrap = document.createElement('div');
+    wrap.className = 'code-block-wrap';
+    pre.parentNode.insertBefore(wrap, pre);
+    wrap.appendChild(pre);
+
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'code-copy-btn';
+    button.textContent = COPY;
+    wrap.appendChild(button);
+
+    button.addEventListener('click', function () {
+      var code = pre.querySelector('code');
+      var text = (code || pre).innerText;
+      var done = function () {
+        button.textContent = COPIED;
+        button.classList.add('is-copied');
+        setTimeout(function () {
+          button.textContent = COPY;
+          button.classList.remove('is-copied');
+        }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
+      } else {
+        fallbackCopy(text, done);
+      }
+    });
+  });
+})();
+</script>
+
+<%- include('partials/footer') %>

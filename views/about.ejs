@@ -1,0 +1,101 @@
+<%- include('partials/header') %>
+<section class="max-w-3xl mx-auto px-4 py-12">
+  <% if (settings.about_body_enabled !== '0') { %>
+  <h1 class="text-3xl md:text-4xl font-black text-ink mb-8"><%= t('nav.about') %></h1>
+  <% if (fallback) { %>
+    <div class="mb-6 text-sm text-amber-600 bg-amber-50 px-4 py-2 rounded-lg"><%= t('post.fallbackNote') %></div>
+  <% } %>
+  <div class="prose max-w-none">
+    <%- aboutHtml %>
+  </div>
+  <% } %>
+
+  <!-- contact -->
+  <% if (contact.visible) { %>
+  <section class="mt-12">
+    <h2 class="text-2xl font-black text-ink"><%= contact.title %></h2>
+    <p class="text-sm text-gray-500 mt-2"><%= contact.desc %></p>
+
+    <div class="mt-6 grid gap-4 sm:grid-cols-2">
+      <!-- WeChat -->
+      <% if (contact.wechat) { %>
+      <div class="flex items-center gap-4 bg-white rounded-2xl border border-gray-100 p-4 shadow-sm">
+        <span class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 4C5.4 4 2 6.7 2 10c0 1.9 1.1 3.6 2.8 4.7L4 17l2.6-1.4c.9.3 1.9.4 2.9.4h.3a5.6 5.6 0 0 1-.2-1.5c0-3 3-5.4 6.7-5.4h.4C16.1 6 13.1 4 9.5 4Zm-2.6 3a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8Zm5.2 0a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8Z"/><path d="M22 14.5c0-2.5-2.4-4.5-5.4-4.5s-5.4 2-5.4 4.5 2.4 4.5 5.4 4.5c.8 0 1.5-.1 2.2-.3L21 20l-.5-1.7c1-1 1.5-2.3 1.5-3.8Zm-7.2-1.4a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6Zm3.6 0a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6Z"/></svg>
+        </span>
+        <div class="min-w-0 flex-1">
+          <p class="text-xs text-gray-400"><%= t('about.wechat') %></p>
+          <p class="font-bold text-ink truncate"><%= contact.wechat %></p>
+        </div>
+        <button type="button" data-copy="<%= contact.wechat %>" class="copy-btn shrink-0 px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold text-body hover:border-teal hover:text-teal transition"><%= t('about.copy') %></button>
+      </div>
+      <% } %>
+
+      <!-- QQ -->
+      <% if (contact.qq) { %>
+      <div class="flex items-center gap-4 bg-white rounded-2xl border border-gray-100 p-4 shadow-sm">
+        <span class="w-12 h-12 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0 text-sm font-black">QQ</span>
+        <div class="min-w-0 flex-1">
+          <p class="text-xs text-gray-400"><%= t('about.qq') %></p>
+          <p class="font-bold text-ink truncate"><%= contact.qq %></p>
+        </div>
+        <button type="button" data-copy="<%= contact.qq %>" class="copy-btn shrink-0 px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold text-body hover:border-teal hover:text-teal transition"><%= t('about.copy') %></button>
+      </div>
+      <% } %>
+
+      <!-- Telegram -->
+      <% if (contact.telegram) { %>
+      <a href="<%= contact.telegramUrl %>" target="_blank" rel="noopener noreferrer" class="flex items-center gap-4 bg-white rounded-2xl border border-gray-100 p-4 shadow-sm hover:border-teal hover:shadow-md transition group">
+        <span class="w-12 h-12 rounded-xl bg-blue-50 text-blue-500 flex items-center justify-center shrink-0">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3c-.3-.3-.7-.4-1.1-.2L2.9 10.6c-.5.2-.8.6-.8 1.1s.3.9.8 1.1l4.6 1.7 1.7 5.2c.1.4.4.7.8.8h.3c.3 0 .6-.1.8-.4l2.5-2.9 4.4 3.2c.2.2.5.3.7.3.2 0 .3 0 .5-.1.3-.2.5-.5.6-.8l2.7-15.2c.1-.4 0-.8-.3-1.1ZM9.6 14.5l-.6 2.7-1-3.1 8.7-6.5-7.1 6.9Z"/></svg>
+        </span>
+        <div class="min-w-0 flex-1">
+          <p class="text-xs text-gray-400">Telegram</p>
+          <p class="font-bold text-ink truncate group-hover:text-teal transition"><%= contact.telegram %></p>
+        </div>
+        <span class="shrink-0 text-gray-300 group-hover:text-teal transition">→</span>
+      </a>
+      <% } %>
+
+      <!-- Email -->
+      <% if (contact.email) { %>
+      <a href="mailto:<%= contact.email %>" class="flex items-center gap-4 bg-white rounded-2xl border border-gray-100 p-4 shadow-sm hover:border-teal hover:shadow-md transition group">
+        <span class="w-12 h-12 rounded-xl bg-teal-soft text-teal-hover flex items-center justify-center shrink-0">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+        </span>
+        <div class="min-w-0 flex-1">
+          <p class="text-xs text-gray-400"><%= t('about.email') %></p>
+          <p class="font-bold text-ink truncate group-hover:text-teal transition"><%= contact.email %></p>
+        </div>
+        <span class="shrink-0 text-gray-300 group-hover:text-teal transition">→</span>
+      </a>
+      <% } %>
+    </div>
+  </section>
+  <% } %>
+</section>
+
+<script>
+(function () {
+  document.querySelectorAll('.copy-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = btn.getAttribute('data-copy') || '';
+      var done = function () {
+        var old = btn.textContent;
+        btn.textContent = '<%= t("about.copied") %>';
+        btn.classList.add('border-teal', 'text-teal');
+        setTimeout(function () { btn.textContent = old; btn.classList.remove('border-teal', 'text-teal'); }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta); done();
+      }
+    });
+  });
+})();
+</script>
+<%- include('partials/footer') %>

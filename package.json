@@ -1,0 +1,22 @@
+{
+  "name": "bageblog",
+  "version": "1.0.0",
+  "description": "八哥节点 / Bage Node - 中英双语个人博客，本地后台可编辑",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-rate-limit": "^8.7.5",
+    "marked": "^15.0.6",
+    "multer": "^2.0.1",
+    "sanitize-html": "^2.18.2"
+  }
+}

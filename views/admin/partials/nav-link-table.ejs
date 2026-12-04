@@ -1,0 +1,83 @@
+<% if (!sites || !sites.length) { %>
+  <p class="px-5 py-6 text-sm text-gray-400"><%= emptyText %></p>
+<% } else { %>
+  <% const bid = batchId || ''; %>
+  <% if (bid) { %>
+    <form id="<%= bid %>" action="/admin/nav-sites/batch" method="post" class="flex flex-wrap items-center gap-2 px-5 py-3 border-b border-gray-50 bg-gray-50/60">
+      <input type="hidden" name="anchor" value="<%= anchor || '' %>" />
+      <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-body cursor-pointer select-none">
+        <input type="checkbox" class="js-batch-all rounded border-gray-300 text-teal focus:ring-teal/40" data-batch="<%= bid %>" />
+        <%= t('admin.selectAll') %>
+      </label>
+      <span class="text-xs text-gray-400 js-batch-count" data-batch="<%= bid %>" data-label="<%= t('admin.batchSelected') %>"></span>
+      <span class="flex-1"></span>
+      <select name="target_category_id" class="px-2 py-1.5 rounded-lg border border-gray-200 bg-white text-xs text-body focus:outline-none focus:ring-2 focus:ring-teal/40">
+        <option value=""><%= t('admin.navSiteUncategorized') %></option>
+        <% (categories || []).forEach(function(c){ %>
+          <option value="<%= c.id %>"><%= c.name %></option>
+        <% }) %>
+      </select>
+      <button type="submit" name="action" value="move" class="px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold text-body hover:border-teal hover:text-teal transition"><%= t('admin.batchMove') %></button>
+      <button type="submit" name="action" value="enable" class="px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold text-body hover:border-teal hover:text-teal transition"><%= t('admin.batchEnable') %></button>
+      <button type="submit" name="action" value="disable" class="px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold text-body hover:border-teal hover:text-teal transition"><%= t('admin.batchDisable') %></button>
+      <button type="submit" name="action" value="delete" onclick="return confirm(<%= JSON.stringify(t('admin.confirmBatchDelete')) %>)" class="px-2.5 py-1.5 rounded-lg border border-red-100 text-xs font-semibold text-red-500 hover:bg-red-50 transition"><%= t('admin.batchDelete') %></button>
+    </form>
+  <% } %>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <tbody class="divide-y divide-gray-50">
+        <% sites.forEach(function(site){ %>
+          <tr class="hover:bg-gray-50/60">
+            <% if (bid) { %>
+              <td class="pl-5 pr-1 py-3 w-8">
+                <input type="checkbox" name="ids" value="<%= site.id %>" form="<%= bid %>"
+                  class="js-batch-check rounded border-gray-300 text-teal focus:ring-teal/40"
+                  data-batch="<%= bid %>" aria-label="<%= site.name %>" />
+              </td>
+            <% } %>
+            <td class="px-5 py-3">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg border border-gray-100 bg-gray-50 flex items-center justify-center overflow-hidden shrink-0">
+                  <% if (site.icon) { %>
+                    <img src="<%= site.icon %>" alt="" class="w-full h-full object-contain p-1" />
+                  <% } else { %>
+                    <span class="text-xs font-black text-teal"><%= (site.name || '?').trim().charAt(0).toUpperCase() %></span>
+                  <% } %>
+                </div>
+                <div class="min-w-0">
+                  <div class="font-medium text-ink"><%= site.name %></div>
+                  <div class="text-xs text-gray-400 truncate max-w-[18rem]"><%= pick(site, 'description') || t('dir.noDesc') %></div>
+                </div>
+              </div>
+            </td>
+            <td class="px-5 py-3 hidden lg:table-cell">
+              <% if (site.url) { %>
+                <a href="<%= site.url %>" target="_blank" rel="noopener noreferrer" class="text-teal hover:underline break-all"><%= site.url %></a>
+              <% } else { %>
+                <span class="text-gray-400">—</span>
+              <% } %>
+            </td>
+            <td class="px-5 py-3 hidden md:table-cell text-xs text-gray-500"><%= site.target === 'self' ? t('admin.targetSelf') : t('admin.targetBlank') %></td>
+            <td class="px-5 py-3 text-gray-500"><%= site.sort %></td>
+            <td class="px-5 py-3">
+              <% if (site.enabled) { %>
+                <span class="px-2 py-0.5 rounded-full bg-green-50 text-green-600 text-xs font-semibold"><%= t('admin.navEnabled') %></span>
+              <% } else { %>
+                <span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 text-xs font-semibold"><%= t('admin.navDisabled') %></span>
+              <% } %>
+            </td>
+            <td class="px-5 py-3">
+              <div class="flex items-center justify-end gap-2">
+                <a href="/admin/nav-sites/<%= site.id %>/edit" class="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold hover:border-teal hover:text-teal transition"><%= t('common.edit') %></a>
+                <form action="/admin/nav-sites/<%= site.id %>/delete" method="post" onsubmit="return confirm(<%= JSON.stringify(t('admin.confirmDeleteNavSite')) %>)">
+                  <input type="hidden" name="anchor" value="<%= anchor || '' %>" />
+                  <button class="px-3 py-1.5 rounded-lg border border-red-100 text-xs font-semibold text-red-500 hover:bg-red-50 transition"><%= t('common.delete') %></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>

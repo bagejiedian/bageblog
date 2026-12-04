@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="<%= lang === 'zh' ? 'zh-CN' : 'en' %>">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <% if (settings.site_icon) { %><link rel="icon" href="<%= settings.site_icon %>" /><% } %>
+  <title><%= title || t('admin.dashboard') %> · <%= pick(settings,'site_name') %> Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script src="/theme.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: { colors: { ink:'#10102e', body:'#262657', cream:'#faf9f5', teal:{DEFAULT:'#0d9488',hover:'#0f766e',light:'#14b8a6',soft:'#ccfbf1'} }, fontFamily: { sans: ['"Noto Sans SC"', 'system-ui', 'sans-serif'] } } } };
+  </script>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="bg-cream text-body font-sans antialiased">
+<button type="button" data-theme-toggle aria-label="<%= t('theme.toggle') %>" title="<%= t('theme.toggle') %>"
+  class="fixed bottom-5 right-5 z-50 p-3 rounded-full bg-white text-ink border border-gray-200 shadow-lg hover:bg-gray-100 transition">
+  <svg class="theme-icon-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+  <svg class="theme-icon-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/></svg>
+</button>
+<div class="flex min-h-screen">
+  <!-- Sidebar (desktop) -->
+  <aside class="hidden md:flex md:w-60 shrink-0 bg-ink text-white flex-col md:sticky md:top-0 md:h-screen md:overflow-y-auto">
+    <div class="px-5 py-5 border-b border-white/10">
+      <a href="/admin" class="flex items-center gap-2 font-black text-lg">
+        <% if (settings.site_icon) { %><img src="<%= settings.site_icon %>" alt="" class="w-8 h-8 object-contain" /><% } else { %><span class="text-2xl">🐦</span><% } %>
+        <span><%= pick(settings,'site_name') %></span>
+      </a>
+      <p class="text-xs text-white/50 mt-1"><%= t('admin.loginSubtitle') %></p>
+    </div>
+    <nav class="flex-1 px-3 py-4 space-y-1 text-sm">
+      <% (adminMenu || []).forEach(function(item){ %>
+        <a href="<%= item.href %>" class="block px-3 py-2 rounded-lg <%= active===item.key ? 'bg-teal text-white' : 'text-white/70 hover:bg-white/10' %>"><%= t(item.label) %></a>
+      <% }) %>
+    </nav>
+    <div class="px-3 py-4 border-t border-white/10 space-y-1 text-sm">
+      <a href="/admin/menu-order" class="block px-3 py-2 rounded-lg text-white/70 hover:bg-white/10 <%= active==='menu-order' ? 'bg-teal text-white' : '' %>"><%= t('admin.menuOrder') %></a>
+      <a href="/" class="block px-3 py-2 rounded-lg text-white/70 hover:bg-white/10" target="_blank"><%= t('admin.backToSite') %> ↗</a>
+      <form action="/admin/logout" method="post"><button class="w-full text-left px-3 py-2 rounded-lg text-white/70 hover:bg-white/10" type="submit"><%= t('admin.logout') %></button></form>
+    </div>
+  </aside>
+
+  <!-- Mobile top nav -->
+  <div class="md:hidden fixed top-0 inset-x-0 z-30 bg-ink text-white">
+    <div class="flex items-center justify-between px-4 h-14">
+      <a href="/admin" class="font-black flex items-center gap-2">
+        <% if (settings.site_icon) { %><img src="<%= settings.site_icon %>" alt="" class="w-6 h-6 object-contain" /><% } else { %><span>🐦</span><% } %>
+        <%= pick(settings,'site_name') %>
+      </a>
+      <form action="/admin/logout" method="post" class="inline"><button class="text-xs text-white/70" type="submit"><%= t('admin.logout') %></button></form>
+    </div>
+    <div class="flex gap-1 overflow-x-auto px-3 pb-2 text-xs">
+      <% (adminMenu || []).forEach(function(item){ %>
+        <a href="<%= item.href %>" class="px-3 py-1.5 rounded-full whitespace-nowrap <%= active===item.key ? 'bg-teal' : 'bg-white/10' %>"><%= t(item.label) %></a>
+      <% }) %>
+    </div>
+  </div>
+
+  <main class="flex-1 pt-20 md:pt-0">
+    <div class="p-4 md:p-8 max-w-[1600px]">
+      <% if (flash) { %><div class="mb-6 bg-teal-soft text-teal-hover text-sm px-4 py-2 rounded-lg"><%= flash %></div><% } %>

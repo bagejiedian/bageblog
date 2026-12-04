@@ -1,0 +1,450 @@
+<%- include('partials/head', { title: kind === 'proxy' ? t('admin.proxyTitle') : t('admin.vpsTitle'), active: kind === 'proxy' ? 'proxy' : 'vps' }) %>
+
+<h1 class="text-2xl font-black text-ink mb-6"><%= kind === 'proxy' ? t('admin.proxyTitle') : t('admin.vpsTitle') %></h1>
+
+<% if (kind === 'vps') { %>
+<!-- page copy -->
+<details id="vps-copy" class="bg-white rounded-2xl border border-gray-100 mb-8">
+  <summary class="px-6 py-4 cursor-pointer font-black text-ink"><%= t('admin.vpsContent') %></summary>
+  <form action="/admin/vps/settings" method="post" class="px-6 pb-6 space-y-4">
+  <input type="hidden" name="kind" value="vps" />
+  <div class="grid gap-4 md:grid-cols-2">
+    <div>
+      <label class="block text-sm font-medium text-body mb-1">顶部小标题 (ZH)</label>
+      <input type="text" name="vps_eyebrow_zh" value="<%= settings.vps_eyebrow_zh || '' %>" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-body mb-1">Eyebrow (EN)</label>
+      <input type="text" name="vps_eyebrow_en" value="<%= settings.vps_eyebrow_en || '' %>" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-body mb-1"><%= t('admin.providerName') %> (ZH)</label>
+      <input type="text" name="vps_title_zh" value="<%= settings.vps_title_zh || '' %>" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-body mb-1"><%= t('admin.providerName') %> (EN)</label>
+      <input type="text" name="vps_title_en" value="<%= settings.vps_title_en || '' %>" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-body mb-1"><%= t('admin.providerDescription') %> (ZH)</label>
+      <textarea name="vps_intro_zh" rows="2" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-teal/40"><%= settings.vps_intro_zh || '' %></textarea>
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-body mb-1"><%= t('admin.providerDescription') %> (EN)</label>
+      <textarea name="vps_intro_en" rows="2" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-teal/40"><%= settings.vps_intro_en || '' %></textarea>
+    </div>
+    <div class="md:col-span-2 grid grid-cols-3 gap-3">
+      <div>
+        <label class="block text-xs font-medium text-body mb-1"><%= t('admin.copyEyebrowSize') %></label>
+        <input type="number" name="vps_eyebrow_size" min="0" max="60" value="<%= settings.vps_eyebrow_size || 0 %>" placeholder="14" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal/40" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-body mb-1"><%= t('admin.copyTitleSize') %></label>
+        <input type="number" name="vps_title_size" min="0" max="80" value="<%= settings.vps_title_size || 0 %>" placeholder="36" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal/40" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-body mb-1"><%= t('admin.copyIntroSize') %></label>
+        <input type="number" name="vps_intro_size" min="0" max="60" value="<%= settings.vps_intro_size || 0 %>" placeholder="18" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal/40" />
+      </div>
+      <p class="col-span-3 text-[11px] leading-tight text-gray-400 -mt-1"><%= t('admin.copySizeHint') %></p>
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-body mb-1">独立服务器提示 (ZH)</label>
+      <textarea name="vps_dedicated_note_zh" rows="2" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-teal/40"><%= settings.vps_dedicated_note_zh || '' %></textarea>
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-body mb-1">Dedicated note (EN)</label>
+      <textarea name="vps_dedicated_note_en" rows="2" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-teal/40"><%= settings.vps_dedicated_note_en || '' %></textarea>
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-body mb-1">披露说明 (ZH)</label>
+      <textarea name="vps_disclosure_zh" rows="2" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-teal/40"><%= settings.vps_disclosure_zh || '' %></textarea>
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-body mb-1">Disclosure (EN)</label>
+      <textarea name="vps_disclosure_en" rows="2" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-teal/40"><%= settings.vps_disclosure_en || '' %></textarea>
+    </div>
+  </div>
+  <button type="submit" class="px-6 py-2.5 rounded-lg bg-teal text-white font-semibold hover:bg-teal-hover"><%= t('common.save') %></button>
+  </form>
+</details>
+
+<!-- sidebar settings (shared by VPS and proxy) -->
+<details id="sidebar-settings" class="bg-white rounded-2xl border border-gray-100 mb-8">
+  <summary class="px-6 py-4 cursor-pointer font-black text-ink">侧边栏设置</summary>
+  <form action="/admin/vps/sidebar" method="post" class="px-6 pb-6 space-y-4">
+    <input type="hidden" name="kind" value="<%= kind %>" />
+    <div class="grid gap-4 md:grid-cols-2">
+      <div>
+        <label class="block text-sm font-medium text-body mb-1">服务商目录标题 (ZH)</label>
+        <input type="text" name="vps_sidebar_title_zh" value="<%= settings.vps_sidebar_title_zh || '' %>" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-body mb-1">Directory title (EN)</label>
+        <input type="text" name="vps_sidebar_title_en" value="<%= settings.vps_sidebar_title_en || '' %>" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-body mb-1">全部总表名称 (ZH)</label>
+        <input type="text" name="vps_sidebar_all_label_zh" value="<%= settings.vps_sidebar_all_label_zh || '' %>" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-body mb-1">All providers label (EN)</label>
+        <input type="text" name="vps_sidebar_all_label_en" value="<%= settings.vps_sidebar_all_label_en || '' %>" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+      </div>
+      <label class="md:col-span-2 inline-flex items-center gap-2 text-sm text-body">
+        <input type="checkbox" name="vps_sidebar_title_enabled" value="1" <%= (settings.vps_sidebar_title_enabled === undefined || settings.vps_sidebar_title_enabled === '1') ? 'checked' : '' %> />
+        显示“服务商目录”标题
+      </label>
+      <label class="md:col-span-2 inline-flex items-center gap-2 text-sm text-body">
+        <input type="checkbox" name="vps_sidebar_all_enabled" value="1" <%= (settings.vps_sidebar_all_enabled === undefined || settings.vps_sidebar_all_enabled === '1') ? 'checked' : '' %> />
+        显示“全部总表”入口
+      </label>
+      <div class="md:col-span-2 grid grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-body mb-1">服务商目录标题字号 (px)</label>
+          <input type="number" name="vps_sidebar_title_size" min="0" max="30" value="<%= settings.vps_sidebar_title_size || 0 %>" placeholder="12" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal/40" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-body mb-1">全部总表名称字号 (px)</label>
+          <input type="number" name="vps_sidebar_all_size" min="0" max="30" value="<%= settings.vps_sidebar_all_size || 0 %>" placeholder="14" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal/40" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-body mb-1">分组字号 (px)</label>
+          <input type="number" name="vps_group_size" min="0" max="30" value="<%= settings.vps_group_size || 0 %>" placeholder="11" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal/40" />
+        </div>
+        <p class="col-span-3 text-[11px] leading-tight text-gray-400 -mt-1">留空或 0 使用默认大小；三个字号可分别设置。</p>
+      </div>
+    </div>
+    <button type="submit" class="px-6 py-2.5 rounded-lg bg-teal text-white font-semibold hover:bg-teal-hover"><%= t('common.save') %></button>
+  </form>
+</details>
+<% } else { %>
+<!-- proxy page copy -->
+<details id="proxy-copy" class="bg-white rounded-2xl border border-gray-100 mb-8">
+  <summary class="px-6 py-4 cursor-pointer font-black text-ink"><%= t('admin.proxyContent') %></summary>
+  <form action="/admin/vps/settings" method="post" class="px-6 pb-6 space-y-4">
+  <input type="hidden" name="kind" value="proxy" />
+  <div class="grid gap-4 md:grid-cols-2">
+    <div>
+      <label class="block text-sm font-medium text-body mb-1">顶部小标题 (ZH)</label>
+      <input type="text" name="proxy_eyebrow_zh" value="<%= settings.proxy_eyebrow_zh || '' %>" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-body mb-1">Eyebrow (EN)</label>
+      <input type="text" name="proxy_eyebrow_en" value="<%= settings.proxy_eyebrow_en || '' %>" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-body mb-1">标题 (ZH)</label>
+      <input type="text" name="proxy_title_zh" value="<%= settings.proxy_title_zh || '' %>" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-body mb-1">Title (EN)</label>
+      <input type="text" name="proxy_title_en" value="<%= settings.proxy_title_en || '' %>" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-body mb-1">介绍 (ZH)</label>
+      <textarea name="proxy_intro_zh" rows="2" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-teal/40"><%= settings.proxy_intro_zh || '' %></textarea>
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-body mb-1">Intro (EN)</label>
+      <textarea name="proxy_intro_en" rows="2" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-teal/40"><%= settings.proxy_intro_en || '' %></textarea>
+    </div>
+    <div class="md:col-span-2 grid grid-cols-3 gap-3">
+      <div>
+        <label class="block text-xs font-medium text-body mb-1"><%= t('admin.copyEyebrowSize') %></label>
+        <input type="number" name="proxy_eyebrow_size" min="0" max="60" value="<%= settings.proxy_eyebrow_size || 0 %>" placeholder="14" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal/40" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-body mb-1"><%= t('admin.copyTitleSize') %></label>
+        <input type="number" name="proxy_title_size" min="0" max="80" value="<%= settings.proxy_title_size || 0 %>" placeholder="36" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal/40" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-body mb-1"><%= t('admin.copyIntroSize') %></label>
+        <input type="number" name="proxy_intro_size" min="0" max="60" value="<%= settings.proxy_intro_size || 0 %>" placeholder="18" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal/40" />
+      </div>
+      <p class="col-span-3 text-[11px] leading-tight text-gray-400 -mt-1"><%= t('admin.copySizeHint') %></p>
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-body mb-1">提示 (ZH)</label>
+      <textarea name="proxy_note_zh" rows="2" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-teal/40"><%= settings.proxy_note_zh || '' %></textarea>
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-body mb-1">Note (EN)</label>
+      <textarea name="proxy_note_en" rows="2" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-teal/40"><%= settings.proxy_note_en || '' %></textarea>
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-body mb-1">披露说明 (ZH)</label>
+      <textarea name="proxy_disclosure_zh" rows="2" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-teal/40"><%= settings.proxy_disclosure_zh || '' %></textarea>
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-body mb-1">Disclosure (EN)</label>
+      <textarea name="proxy_disclosure_en" rows="2" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-teal/40"><%= settings.proxy_disclosure_en || '' %></textarea>
+    </div>
+  </div>
+  <button type="submit" class="px-6 py-2.5 rounded-lg bg-teal text-white font-semibold hover:bg-teal-hover"><%= t('common.save') %></button>
+  </form>
+</details>
+<% } %>
+
+<!-- 顶部横幅与搜索模块设置（VPS / 住宅代理各自独立） -->
+<details id="search-module-settings" class="bg-white rounded-2xl border border-gray-100 mb-8">
+  <summary class="px-6 py-4 cursor-pointer font-black text-ink">顶部横幅与搜索模块</summary>
+  <div class="px-6 pb-6 space-y-5">
+    <%
+      const bannerKey = kind + '_banner_image';
+      const bannerUrl = (settings[bannerKey] || '').trim();
+    %>
+    <div>
+      <p class="text-sm font-medium text-body mb-2">顶部横幅图片</p>
+      <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+        <div class="w-full sm:w-64 h-28 rounded-xl border border-gray-100 bg-gray-50 overflow-hidden flex items-center justify-center shrink-0">
+          <% if (bannerUrl) { %>
+            <img src="<%= bannerUrl %>" alt="" class="w-full h-full object-cover" />
+          <% } else { %>
+            <span class="text-xs text-gray-400">未上传</span>
+          <% } %>
+        </div>
+        <form action="/admin/vps/banner" method="post" enctype="multipart/form-data" class="space-y-2">
+          <input type="hidden" name="kind" value="<%= kind %>" />
+          <input type="file" name="banner_file" accept="image/jpeg,image/png,image/gif,image/webp" required
+                 class="block text-xs text-body file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-teal file:text-white file:text-xs file:font-semibold file:cursor-pointer" />
+          <button type="submit" class="px-4 py-1.5 rounded-lg bg-teal text-white text-xs font-semibold hover:bg-teal-hover">上传横幅</button>
+          <p class="text-[11px] text-gray-400">支持 JPG / PNG / GIF，单张不超过 10MB；未上传时只隐藏横幅，搜索框和分组筛选照常显示。</p>
+        </form>
+        <% if (bannerUrl) { %>
+          <form action="/admin/vps/banner" method="post">
+            <input type="hidden" name="kind" value="<%= kind %>" />
+            <input type="hidden" name="action" value="remove" />
+            <button type="submit" class="px-3 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-500 hover:border-red-300 hover:text-red-500">移除横幅</button>
+          </form>
+        <% } %>
+      </div>
+    </div>
+
+    <form action="/admin/vps/search" method="post" class="space-y-3 border-t border-gray-100 pt-4">
+      <input type="hidden" name="kind" value="<%= kind %>" />
+      <div class="grid gap-3 md:grid-cols-2">
+        <div>
+          <label class="block text-sm font-medium text-body mb-1">文章介绍内容 (ZH)</label>
+          <textarea name="banner_intro_zh" rows="3" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg resize-none text-sm focus:outline-none focus:ring-2 focus:ring-teal/40"><%= settings[kind + '_banner_intro_zh'] || '' %></textarea>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-body mb-1">Intro text (EN)</label>
+          <textarea name="banner_intro_en" rows="3" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg resize-none text-sm focus:outline-none focus:ring-2 focus:ring-teal/40"><%= settings[kind + '_banner_intro_en'] || '' %></textarea>
+        </div>
+      </div>
+      <p class="text-[11px] leading-tight text-gray-400">显示在横幅图片下方；留空则前台不显示。</p>
+      <label class="inline-flex items-center gap-2 text-sm text-body">
+        <input type="checkbox" name="search_enabled" value="1" <%= (settings[kind + '_search_enabled'] === undefined || settings[kind + '_search_enabled'] === '1') ? 'checked' : '' %> />
+        显示搜索框
+      </label>
+      <p class="text-[11px] leading-tight text-gray-400">只控制搜索输入框；关闭后前台的分组筛选仍可正常使用。</p>
+      <button type="submit" class="px-6 py-2.5 rounded-lg bg-teal text-white font-semibold hover:bg-teal-hover"><%= t('common.save') %></button>
+    </form>
+  </div>
+</details>
+
+<!-- providers (grouped, collapsible) -->
+<div class="flex items-center justify-between mb-4">
+  <h2 class="font-black text-ink text-lg"><%= t('admin.providersTitle') %></h2>
+  <a href="/admin/vps/providers/new?kind=<%= kind %>" class="px-4 py-2 rounded-lg bg-teal text-white text-sm font-semibold hover:bg-teal-hover">+ <%= t('admin.newProvider') %></a>
+</div>
+
+<form id="bulk-form" action="/admin/vps/providers/bulk-group" method="post"
+  class="flex flex-wrap items-center gap-3 mb-4 px-4 py-3 bg-white rounded-xl border border-gray-100">
+  <input type="hidden" name="kind" value="<%= kind %>" />
+  <label class="inline-flex items-center gap-2 text-xs font-semibold text-body">
+    <input type="checkbox" id="bulk-select-all" class="w-4 h-4" />
+    <%= t('admin.bulkSelectAll') %>
+  </label>
+  <span id="bulk-count" class="text-xs text-gray-400"></span>
+  <span class="flex-1"></span>
+  <div class="flex flex-wrap items-center gap-2 max-w-full">
+    <% (groups || []).forEach(function(g){ %>
+      <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-gray-200 text-xs text-body cursor-pointer hover:border-teal/50">
+        <input type="checkbox" name="group_ids" value="<%= g.id %>" class="w-3.5 h-3.5" />
+        <%= g.name_zh %>
+      </label>
+    <% }) %>
+  </div>
+  <select name="action" class="px-2 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs">
+    <option value="add"><%= t('admin.bulkGroupAdd') %></option>
+    <option value="remove"><%= t('admin.bulkGroupRemove') %></option>
+    <option value="clear"><%= t('admin.bulkGroupClear') %></option>
+  </select>
+  <button type="submit" class="px-3 py-1.5 rounded-lg bg-teal text-white text-xs font-semibold hover:bg-teal-hover"><%= t('admin.bulkApply') %></button>
+</form>
+<p class="text-xs text-gray-400 mb-4 -mt-2"><%= t('admin.bulkGroupHint') %></p>
+
+<%
+  const grpMap = (typeof groupMap !== 'undefined' && groupMap) ? groupMap : new Map();
+  const groupIdsOf = function (p) { return grpMap.get(p.id) || []; };
+  const byGroup = new Map();
+  providers.forEach(function (p) {
+    const ids = groupIdsOf(p);
+    if (!ids.length) {
+      if (!byGroup.has(0)) byGroup.set(0, []);
+      byGroup.get(0).push(p);
+      return;
+    }
+    ids.forEach(function (gid) {
+      if (!byGroup.has(gid)) byGroup.set(gid, []);
+      byGroup.get(gid).push(p);
+    });
+  });
+  const knownGroupIds = new Set((groups || []).map(function (g) { return g.id; }));
+  const ungroupedProviders = (byGroup.get(0) || []).filter(function (p) {
+    return !groupIdsOf(p).some(function (gid) { return knownGroupIds.has(gid); });
+  });
+%>
+
+<div class="space-y-4">
+  <!-- all providers (expanded by default) -->
+  <details open class="bg-white rounded-2xl border border-gray-100 overflow-hidden group">
+    <summary class="flex flex-wrap items-center gap-3 px-5 py-3.5 cursor-pointer select-none list-none hover:bg-gray-50/60">
+      <svg class="group-chev shrink-0 text-gray-400 transition-transform" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      <h3 class="font-black text-ink flex items-center gap-2">
+        <%= t('admin.groupAll') %>
+        <span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 text-xs font-semibold"><%= providers.length %></span>
+      </h3>
+    </summary>
+    <div class="border-t border-gray-50">
+      <%- include('partials/vps-provider-table', { providers: providers }) %>
+    </div>
+  </details>
+
+  <% (groups || []).forEach(function(g){ %>
+    <details class="bg-white rounded-2xl border border-gray-100 overflow-hidden group">
+      <summary class="flex flex-wrap items-center gap-3 px-5 py-3.5 cursor-pointer select-none list-none hover:bg-gray-50/60">
+        <svg class="group-chev shrink-0 text-gray-400 transition-transform" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        <h3 class="font-black text-ink flex items-center gap-2">
+          <%= g.name_zh %>
+          <span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 text-xs font-semibold"><%= (byGroup.get(g.id) || []).length %></span>
+        </h3>
+        <% if (g.name_en) { %><span class="text-xs text-gray-400"><%= g.name_en %></span><% } %>
+        <% if (!g.enabled) { %><span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-400 text-[11px] font-semibold"><%= t('admin.navDisabled') %></span><% } %>
+      </summary>
+      <div class="border-t border-gray-50">
+        <%- include('partials/vps-provider-table', { providers: byGroup.get(g.id) || [], bulk: false }) %>
+      </div>
+    </details>
+  <% }) %>
+
+  <details class="bg-white rounded-2xl border border-gray-100 overflow-hidden group">
+    <summary class="flex flex-wrap items-center gap-3 px-5 py-3.5 cursor-pointer select-none list-none hover:bg-gray-50/60">
+      <svg class="group-chev shrink-0 text-gray-400 transition-transform" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      <h3 class="font-black text-ink flex items-center gap-2">
+        <%= t('admin.groupNone') %>
+        <span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 text-xs font-semibold"><%= ungroupedProviders.length %></span>
+      </h3>
+    </summary>
+    <div class="border-t border-gray-50">
+      <%- include('partials/vps-provider-table', { providers: ungroupedProviders }) %>
+    </div>
+  </details>
+
+  <% if (!providers.length) { %>
+    <p class="text-center text-sm text-gray-400 py-6">—</p>
+  <% } %>
+</div>
+
+<style>
+  details.group > summary::-webkit-details-marker { display: none; }
+  details.group[open] .group-chev { transform: rotate(90deg); }
+</style>
+
+<!-- provider groups management -->
+<details id="groups-manage" class="mt-10 bg-white rounded-2xl border border-gray-100">
+  <summary class="px-5 py-4 cursor-pointer font-black text-ink"><%= t('admin.groupsTitle') %></summary>
+  <div class="px-5 pb-5">
+    <p class="text-xs text-gray-400 mb-4"><%= kind === 'proxy' ? t('admin.groupsHintProxy') : t('admin.groupsHint') %> 排序数字越小越靠前。</p>
+    <div class="divide-y divide-gray-50 border border-gray-100 rounded-xl overflow-hidden">
+      <!-- existing groups -->
+      <% (groups || []).forEach(function(g){ %>
+        <div class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_70px_80px_auto_auto] gap-2 items-center px-3 py-2">
+          <form id="grp-<%= g.id %>" action="/admin/vps/groups" method="post" class="contents" data-no-auto-translate>
+            <input type="hidden" name="id" value="<%= g.id %>" />
+            <input type="hidden" name="kind" value="<%= kind %>" />
+            <input type="text" name="name_zh" value="<%= g.name_zh %>" required class="px-2 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-sm" />
+            <input type="text" name="name_en" value="<%= g.name_en %>" class="px-2 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-sm" />
+            <input type="number" name="sort" value="<%= g.sort %>" class="px-2 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-sm" />
+            <label class="flex items-center gap-1 text-xs text-body"><input type="checkbox" name="enabled" value="1" <%= g.enabled ? 'checked' : '' %> class="w-3.5 h-3.5" /><%= t('admin.navEnabled') %></label>
+            <button type="submit" class="px-3 py-1.5 rounded-lg bg-ink text-white text-xs font-semibold"><%= t('common.save') %></button>
+          </form>
+          <form action="/admin/vps/groups/<%= g.id %>/delete" method="post" onsubmit="return confirm(<%= JSON.stringify(t('admin.confirmDeleteGroup')) %>)">
+            <button type="submit" class="px-3 py-1.5 rounded-lg border border-red-200 text-red-500 text-xs font-semibold"><%= t('common.delete') %></button>
+          </form>
+        </div>
+      <% }) %>
+      <% if (!(groups || []).length) { %>
+        <p class="px-3 py-4 text-xs text-gray-400"><%= t('admin.noGroupsYet') %></p>
+      <% } %>
+      <!-- new group -->
+      <form action="/admin/vps/groups" method="post" class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_70px_80px_auto] gap-2 items-center px-3 py-3 bg-gray-50/60" data-no-auto-translate>
+        <input type="hidden" name="kind" value="<%= kind %>" />
+        <input type="text" name="name_zh" placeholder="<%= t('admin.groupNameZh') %>" required class="px-2 py-1.5 bg-white border border-gray-200 rounded-lg text-sm" />
+        <input type="text" name="name_en" placeholder="<%= t('admin.groupNameEn') %>" class="px-2 py-1.5 bg-white border border-gray-200 rounded-lg text-sm" />
+        <input type="number" name="sort" value="0" class="px-2 py-1.5 bg-white border border-gray-200 rounded-lg text-sm" />
+        <label class="flex items-center gap-1 text-xs text-body"><input type="checkbox" name="enabled" value="1" checked class="w-3.5 h-3.5" /><%= t('admin.navEnabled') %></label>
+        <button type="submit" class="px-3 py-1.5 rounded-lg bg-teal text-white text-xs font-semibold">+ <%= t('admin.newGroup') %></button>
+      </form>
+    </div>
+  </div>
+</details>
+
+<script>
+(function () {
+  var all = document.getElementById('bulk-select-all');
+  var items = Array.prototype.slice.call(document.querySelectorAll('.bulk-item'));
+  var count = document.getElementById('bulk-count');
+
+  function sync() {
+    var selected = items.filter(function (item) { return item.checked; }).length;
+    if (count) count.textContent = selected ? selected + ' / ' + items.length : '';
+    if (all) all.checked = items.length > 0 && selected === items.length;
+  }
+
+  if (all) {
+    all.addEventListener('change', function () {
+      items.forEach(function (item) { item.checked = all.checked; });
+      sync();
+    });
+  }
+  items.forEach(function (item) { item.addEventListener('change', sync); });
+
+  // 后台各设置区块默认收起；仅当刚刚提交过表单（页面重载）时，保持当时展开的区块
+  var OPEN_KEY = 'admin-vps-open-once';
+  var pendingOpen = [];
+  try { pendingOpen = JSON.parse(sessionStorage.getItem(OPEN_KEY) || '[]') || []; } catch (e) { pendingOpen = []; }
+  if (pendingOpen.length) {
+    try { sessionStorage.removeItem(OPEN_KEY); } catch (e) { /* ignore */ }
+    pendingOpen.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && el.tagName === 'DETAILS') el.open = true;
+    });
+  }
+
+  var SCROLL_KEY = 'admin-vps-restore' + window.location.search;
+  document.querySelectorAll('form').forEach(function (form) {
+    form.addEventListener('submit', function () {
+      try { sessionStorage.setItem(SCROLL_KEY, String(window.scrollY)); } catch (e) { /* ignore */ }
+      // 记录当前展开的设置区块，保存重载后恢复，避免一改就合上
+      var openIds = [];
+      document.querySelectorAll('details[id][open]').forEach(function (d) { openIds.push(d.id); });
+      try { sessionStorage.setItem(OPEN_KEY, JSON.stringify(openIds)); } catch (e) { /* ignore */ }
+    });
+  });
+  // restore only when we just submitted a form on this page — never on a fresh sidebar navigation
+  if (!window.location.hash) {
+    var pending = null;
+    try { pending = sessionStorage.getItem(SCROLL_KEY); } catch (e) { pending = null; }
+    if (pending !== null) {
+      try { sessionStorage.removeItem(SCROLL_KEY); } catch (e) { /* ignore */ }
+      var saved = parseInt(pending, 10) || 0;
+      if (saved > 0) window.scrollTo(0, saved);
+    }
+  }
+})();
+</script>
+
+<%- include('partials/foot') %>

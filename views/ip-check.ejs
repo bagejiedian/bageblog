@@ -1,0 +1,46 @@
+<%- include('partials/header') %>
+
+<div class="max-w-6xl 2xl:max-w-[1500px] mx-auto px-4 py-10">
+  <% if (pageText.eyebrow || pageText.title || pageText.subtitle) { %>
+  <section class="mb-8">
+    <% if (pageText.eyebrow) { %>
+      <p class="text-sm font-semibold tracking-widest text-teal uppercase mb-3"><%= pageText.eyebrow %></p>
+    <% } %>
+    <% if (pageText.title) { %>
+      <h1 class="text-3xl md:text-4xl font-black text-ink mb-3"><%= pageText.title %></h1>
+    <% } %>
+    <% if (pageText.subtitle) { %>
+      <p class="text-body/80 text-lg leading-relaxed max-w-2xl"><%= pageText.subtitle %></p>
+    <% } %>
+  </section>
+  <% } %>
+
+  <% if (!tools.length) { %>
+    <p class="text-center text-gray-400 py-16"><%= pageText.empty %></p>
+  <% } %>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+    <% tools.forEach(function(tool, index){ %>
+      <a href="<%= tool.url %>" target="_blank" rel="noopener noreferrer"
+         class="group relative flex items-start gap-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm hover:shadow-md hover:border-teal/40 transition-all duration-200">
+        <div class="w-14 h-14 rounded-2xl shrink-0 flex items-center justify-center overflow-hidden border border-gray-100 bg-gray-50">
+          <% if (tool.icon) { %>
+            <img src="<%= tool.icon %>" alt="<%= tool.name %>" class="w-full h-full object-contain p-1.5" loading="lazy" />
+          <% } else { %>
+            <span class="text-xl font-black text-teal"><%= (tool.name || '?').trim().charAt(0).toUpperCase() %></span>
+          <% } %>
+        </div>
+        <div class="min-w-0 flex-1">
+          <h2 class="font-bold text-ink group-hover:text-teal transition truncate"><%= tool.name || '—' %></h2>
+          <p class="mt-1 text-sm text-body/70 leading-relaxed" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;"><%= pick(tool, 'description') || pageText.noDesc %></p>
+        </div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          class="absolute top-4 right-4 text-gray-300 group-hover:text-teal transition" aria-hidden="true">
+          <path d="M7 17 17 7M9 7h8v8"/>
+        </svg>
+      </a>
+    <% }) %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

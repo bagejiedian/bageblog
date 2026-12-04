@@ -1,0 +1,28 @@
+<%- include('partials/head', { title: t('admin.menuOrder'), active: 'menu-order' }) %>
+
+<h1 class="text-2xl font-black text-ink mb-1"><%= t('admin.menuOrder') %></h1>
+<p class="text-sm text-gray-400 mb-6"><%= t('admin.menuOrderHint') %></p>
+
+<div class="bg-white rounded-2xl border border-gray-100 divide-y divide-gray-50 max-w-xl">
+  <% (adminMenu || []).forEach(function(item, index){ %>
+    <div class="flex items-center justify-between gap-3 px-4 py-3">
+      <span class="text-sm font-medium text-ink"><%= t(item.label) %></span>
+      <div class="flex items-center gap-1.5">
+        <form action="/admin/menu-order/move" method="post">
+          <input type="hidden" name="key" value="<%= item.key %>" />
+          <input type="hidden" name="direction" value="up" />
+          <button type="submit" <%= index === 0 ? 'disabled' : '' %> aria-label="<%= t('admin.cmdMoveUp') %>"
+            class="px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold text-body hover:border-teal hover:text-teal transition disabled:opacity-30 disabled:cursor-not-allowed">↑</button>
+        </form>
+        <form action="/admin/menu-order/move" method="post">
+          <input type="hidden" name="key" value="<%= item.key %>" />
+          <input type="hidden" name="direction" value="down" />
+          <button type="submit" <%= index === adminMenu.length - 1 ? 'disabled' : '' %> aria-label="<%= t('admin.cmdMoveDown') %>"
+            class="px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold text-body hover:border-teal hover:text-teal transition disabled:opacity-30 disabled:cursor-not-allowed">↓</button>
+        </form>
+      </div>
+    </div>
+  <% }) %>
+</div>
+
+<%- include('partials/foot') %>

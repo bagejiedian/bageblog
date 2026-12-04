@@ -1,0 +1,10 @@
+<% const raw = Math.max(0, Math.min(10, parseFloat(score) || 0)); const pts = raw / 2; const full = Math.floor(pts); const half = pts - full >= 0.5; %>
+<span class="inline-flex items-center gap-0.5 align-middle" aria-label="<%= raw || 0 %>/10">
+  <% for (let i = 0; i < 5; i++) { %>
+    <% const on = i < full; const isHalf = i === full && half; %>
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"
+      class="<%= on ? 'text-amber-400' : isHalf ? 'text-amber-400 opacity-50' : 'text-gray-200' %>">
+      <path d="M12 2.5l2.9 6.1 6.7.6-5.1 4.4 1.5 6.5L12 16.9 6 20.1l1.5-6.5L2.4 9.2l6.7-.6z"/>
+    </svg>
+  <% } %>
+</span>

@@ -1,0 +1,34 @@
+<%- include('partials/head', { title: t('admin.commentsTitle'), active: 'comments' }) %>
+
+<h1 class="text-2xl font-black text-ink mb-6"><%= t('admin.commentsTitle') %></h1>
+
+<form action="/admin/comments" method="get" class="mb-6 flex gap-2 items-center flex-wrap">
+  <label class="text-sm text-gray-500"><%= t('admin.filterByPost') %></label>
+  <select name="post" class="px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm" onchange="this.form.submit()">
+    <option value=""><%= t('admin.allPosts') %></option>
+    <% posts.forEach(function(p){ %>
+      <option value="<%= p.id %>" <%= String(postFilter) === String(p.id) ? 'selected' : '' %>><%= p.title_zh %></option>
+    <% }) %>
+  </select>
+</form>
+
+<div class="space-y-3">
+  <% if (comments.length === 0) { %>
+    <div class="bg-white rounded-2xl border border-gray-100 p-12 text-center text-gray-400"><%= t('admin.noComments') %></div>
+  <% } %>
+  <% comments.forEach(function(c){ %>
+    <div class="bg-white rounded-2xl border border-gray-100 p-4">
+      <div class="flex items-center justify-between text-xs text-gray-400 mb-2">
+        <span><b class="text-ink"><%= c.username %></b> · <a href="/post/<%= c.post_id %>" target="_blank" class="hover:text-teal"><%= pick(c, 'post_title') %></a></span>
+        <span><%= (c.created_at || '').slice(0, 16).replace('T', ' ') %></span>
+      </div>
+      <p class="text-sm text-body whitespace-pre-wrap break-words"><%= c.content %></p>
+      <form action="/admin/comments/<%= c.id %>/delete" method="post" class="mt-2 text-right" onsubmit="return confirm('<%= t('comment.deletedOk') %>')">
+        <% if (postFilter) { %><input type="hidden" name="post" value="<%= postFilter %>" /><% } %>
+        <button class="text-red-500 hover:underline text-xs" type="submit"><%= t('common.delete') %></button>
+      </form>
+    </div>
+  <% }) %>
+</div>
+
+<%- include('partials/foot') %>

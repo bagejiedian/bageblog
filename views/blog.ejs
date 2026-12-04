@@ -1,0 +1,299 @@
+<%- include('partials/header') %>
+
+<%
+  // ---- shared helpers for this page ----
+  const tagColors = ['bg-gray-500','bg-orange-500','bg-blue-500','bg-emerald-500','bg-purple-500','bg-pink-500','bg-teal-500','bg-indigo-500'];
+  const catColorBySlug = { vps:'bg-blue-500', networking:'bg-emerald-500', ai:'bg-purple-500', tools:'bg-orange-500', web:'bg-teal-500' };
+  function catColor(cat){ return (cat && cat.slug && catColorBySlug[cat.slug]) || tagColors[(cat && cat.id ? cat.id : 0) % tagColors.length]; }
+
+  const cardGradients = {
+    amber:   'bg-gradient-to-br from-amber-400 to-orange-500',
+    blue:    'bg-gradient-to-br from-blue-500 to-indigo-600',
+    emerald: 'bg-gradient-to-br from-emerald-500 to-teal-600',
+    slate:   'bg-gradient-to-br from-slate-700 to-ink',
+    rose:    'bg-gradient-to-br from-rose-500 to-pink-600',
+    violet:  'bg-gradient-to-br from-violet-500 to-purple-600',
+    cyan:    'bg-gradient-to-br from-cyan-500 to-sky-600',
+    orange:  'bg-gradient-to-br from-orange-500 to-red-500'
+  };
+  function cardGradient(key){ return cardGradients[key] || cardGradients.slate; }
+
+  // left feature menu (managed in admin)
+  const menuItems = (menu || []).map(function(m){
+    return { label: pick(m, 'label'), url: m.url || '#', icon: m.icon || '📁' };
+  }).filter(function(item){ return item.label; });
+
+  // VPS logo grid: group providers into carousel pages of 4
+  const perPage = 4;
+  const provPages = [];
+  for (let i = 0; i < (providers || []).length; i += perPage) provPages.push(providers.slice(i, i + perPage));
+%>
+
+<div class="max-w-[1400px] mx-auto px-4 py-6 flex gap-6">
+
+  <!-- ===== LEFT: dark feature menu (lg+) ===== -->
+  <% if (menuItems.length) { %>
+  <aside class="hidden lg:block w-44 shrink-0">
+    <div class="sticky top-20">
+      <div class="bg-ink text-white/90 rounded-2xl p-3 shadow-lg">
+        <p class="px-2 py-2 text-xs font-bold uppercase tracking-wider text-white/50"><%= t('blog.menu') %></p>
+        <nav class="flex flex-col gap-0.5">
+          <% menuItems.forEach(function(item){ %>
+            <a href="<%= item.url %>" class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm text-white/80 hover:bg-white/10 hover:text-white transition">
+              <span class="text-base leading-none"><%= item.icon %></span>
+              <span class="truncate"><%= item.label %></span>
+            </a>
+          <% }) %>
+        </nav>
+      </div>
+    </div>
+  </aside>
+  <% } %>
+
+  <!-- ===== CENTER + RIGHT ===== -->
+  <div class="min-w-0 flex-1 grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_300px] gap-6">
+
+    <!-- ===== MAIN COLUMN ===== -->
+    <main class="min-w-0">
+
+      <!-- VPS provider logo grid -->
+      <% if (provPages.length) { %>
+      <section class="bg-white rounded-2xl border border-gray-100 p-4 mb-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="flex items-center gap-2 text-lg font-black text-ink">
+            <span class="text-teal">☁️</span><%= t('blog.providers') %>
+          </h2>
+          <a href="/vps" class="text-xs font-semibold text-teal hover:text-teal-hover"><%= t('blog.allProviders') %> →</a>
+        </div>
+        <div class="relative overflow-hidden">
+          <div id="provTrack" class="flex transition-transform duration-300">
+            <% provPages.forEach(function(page){ %>
+              <div class="w-full shrink-0 grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <% page.forEach(function(p){ %>
+                  <a href="<%= p.url || '/vps' %>" target="_blank" rel="noopener noreferrer"
+                     class="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl border border-gray-100 bg-gray-50 hover:border-teal hover:bg-white hover:shadow-sm transition group">
+                    <span class="w-10 h-10 rounded-lg bg-white border border-gray-100 flex items-center justify-center overflow-hidden shrink-0">
+                      <% if (p.icon) { %>
+                        <img src="<%= p.icon %>" alt="" loading="lazy" class="w-full h-full object-contain p-1" onerror="this.style.display='none'" />
+                      <% } else { %>
+                        <span class="text-sm font-black text-teal"><%= p.short || '?' %></span>
+                      <% } %>
+                    </span>
+                    <span class="text-xs text-center text-body truncate w-full group-hover:text-teal"><%= pick(p, 'name') %></span>
+                  </a>
+                <% }) %>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+        <% if (provPages.length > 1) { %>
+          <div id="provDots" class="flex justify-center gap-1.5 mt-3">
+            <% provPages.forEach(function(_, i){ %>
+              <button type="button" data-i="<%= i %>" aria-label="page <%= i+1 %>"
+                class="prov-dot h-1.5 rounded-full transition-all <%= i === 0 ? 'bg-teal w-5' : 'bg-gray-300 w-1.5' %>"></button>
+            <% }) %>
+          </div>
+        <% } %>
+      </section>
+      <% } %>
+
+      <!-- quick entry cards (managed in admin) -->
+      <% if (cards && cards.length) { %>
+      <section class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+        <% cards.forEach(function(c){ %>
+          <a href="<%= c.url || '#' %>" <%- /^https?:\/\//.test(c.url || '') ? 'target="_blank" rel="noopener noreferrer"' : '' %>
+             class="rounded-2xl p-5 flex flex-col items-center justify-center gap-2 text-white font-bold shadow-sm hover:shadow-lg transition hover:-translate-y-0.5 <%= cardGradient(c.color) %>">
+            <span class="text-4xl"><%= c.icon || '📌' %></span>
+            <span class="text-sm"><%= pick(c, 'label') %></span>
+          </a>
+        <% }) %>
+      </section>
+      <% } %>
+
+      <!-- latest articles (list style) -->
+      <section id="posts" class="bg-white rounded-2xl border border-gray-100 p-4 sm:p-5">
+        <div class="flex items-end justify-between mb-2 flex-wrap gap-3">
+          <h2 class="text-xl md:text-2xl font-black text-ink"><%= t('home.latestTitle') %></h2>
+          <div class="flex items-center gap-1 bg-gray-50 rounded-full p-1 border border-gray-100 text-sm">
+            <a href="?sort=date" class="px-4 py-1.5 rounded-full <%= sort !== 'views' ? 'bg-ink text-white' : 'text-gray-500' %>"><%= t('home.sortLatest') %></a>
+            <a href="?sort=views" class="px-4 py-1.5 rounded-full <%= sort === 'views' ? 'bg-ink text-white' : 'text-gray-500' %>"><%= t('home.sortViews') %></a>
+          </div>
+        </div>
+
+        <% if (posts && posts.length) { %>
+          <div class="divide-y divide-gray-100">
+            <% posts.forEach(function(post){ %>
+              <article class="flex gap-4 py-4 first:pt-2 last:pb-2">
+                <a href="/post/<%= post.id %>" class="relative shrink-0 w-28 sm:w-36 aspect-[4/3] rounded-xl overflow-hidden bg-gradient-to-br from-teal via-teal-hover to-ink">
+                  <% if (post.cover) { %>
+                    <img src="<%= post.cover %>" alt="" loading="lazy" class="w-full h-full object-cover" onerror="this.style.display='none'" />
+                  <% } else { %>
+                    <div class="w-full h-full flex items-center justify-center text-white/40 text-3xl">🐦</div>
+                  <% } %>
+                  <% if (post.cat_slug) { %>
+                    <span class="absolute top-1.5 left-1.5 text-[10px] font-semibold text-white px-1.5 py-0.5 rounded shadow-sm <%= catColor(post) %>"><%= pick(post, 'cat_name') %></span>
+                  <% } %>
+                </a>
+                <div class="min-w-0 flex-1 flex flex-col">
+                  <div class="flex items-start gap-2 mb-1">
+                    <% if (post.pinned) { %>
+                      <span class="shrink-0 text-[10px] font-bold text-white bg-red-500 px-1.5 py-0.5 rounded mt-0.5"><%= t('post.pinned') %></span>
+                    <% } %>
+                    <h3 class="min-w-0">
+                      <a href="/post/<%= post.id %>" class="font-bold text-ink hover:text-teal transition line-clamp-2 leading-snug"><%= pick(post, 'title') %></a>
+                    </h3>
+                  </div>
+                  <% const ex = pick(post, 'excerpt'); if (ex) { %>
+                    <p class="text-sm text-gray-500 line-clamp-2"><%= ex %></p>
+                  <% } %>
+                  <div class="mt-auto flex items-center justify-between text-xs text-gray-400 pt-2">
+                    <span class="truncate">
+                      <% if (post.author_name) { %><%= post.author_name %> · <% } %><%= (post.created_at || '').slice(0, 10) %>
+                    </span>
+                    <span class="flex items-center gap-1 shrink-0">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                      <%= commentCounts[post.id] || 0 %>
+                    </span>
+                  </div>
+                </div>
+              </article>
+            <% }) %>
+          </div>
+
+          <%- include('partials/pagination', { base: '?sort=' + sort + '&', page: page, totalPages: totalPages }) %>
+        <% } else { %>
+          <p class="text-center text-gray-400 py-16"><%= t('home.noPosts') %></p>
+        <% } %>
+      </section>
+    </main>
+
+    <!-- ===== RIGHT SIDEBAR ===== -->
+    <aside class="min-w-0 space-y-6">
+
+      <!-- search -->
+      <div class="bg-white rounded-2xl border border-gray-100 p-4">
+        <h3 class="flex items-center gap-1.5 text-base font-black text-ink mb-3">
+          <span class="text-teal">//</span><%= t('blog.search') %>
+        </h3>
+        <form action="/search" method="get" class="flex gap-2">
+          <input type="search" name="q" placeholder="<%= t('blog.searchPlaceholder') %>"
+            class="flex-1 min-w-0 px-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+          <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-teal hover:bg-teal-hover rounded-lg transition"><%= t('blog.search') %></button>
+        </form>
+      </div>
+
+      <!-- configurable sidebar module (VPS picks or ad) -->
+      <% if (sidebarModule) { %>
+        <div class="bg-white rounded-2xl border border-gray-100 p-4">
+          <h3 class="flex items-center gap-1.5 text-base font-black text-ink mb-3">
+            <span class="text-teal">//</span><%= sidebarModule.title %>
+          </h3>
+          <% if (sidebarModule.type === 'ad') { %>
+            <% if (sidebarModule.image) { %>
+              <img src="<%= sidebarModule.image %>" alt="<%= sidebarModule.title %>" class="w-full rounded-lg border border-gray-100 mb-3" loading="lazy" />
+            <% } %>
+            <% if (sidebarModule.text) { %>
+              <p class="text-sm text-body/75 leading-relaxed mb-3"><%= sidebarModule.text %></p>
+            <% } %>
+            <% if (sidebarModule.url) { %>
+              <a href="<%= sidebarModule.url %>" target="_blank" rel="sponsored noopener noreferrer" class="block text-center px-3 py-2 rounded-lg bg-teal text-white text-sm font-semibold hover:bg-teal-hover transition"><%= sidebarModule.button %></a>
+            <% } %>
+          <% } else { %>
+            <div class="space-y-2.5">
+              <% sidebarModule.providers.forEach(function(provider){ %>
+                <a href="/vps/<%= provider.slug %>" class="flex items-center gap-2.5 rounded-lg border border-gray-100 p-2 hover:border-teal/40 hover:bg-gray-50 transition">
+                  <span class="w-9 h-9 rounded-lg border border-gray-100 bg-white flex items-center justify-center overflow-hidden shrink-0">
+                    <% if (provider.icon) { %>
+                      <img src="<%= provider.icon %>" alt="<%= pick(provider, 'name') %>" class="w-full h-full object-contain p-0.5" loading="lazy" />
+                    <% } else { %>
+                      <span class="text-xs font-black text-teal"><%= provider.short || '—' %></span>
+                    <% } %>
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block text-sm font-semibold text-ink truncate"><%= pick(provider, 'name') %></span>
+                    <span class="block text-[11px] text-gray-400"><%= provider.score ? provider.score + ' · ' : '' %><%= provider.short || '' %></span>
+                  </span>
+                </a>
+              <% }) %>
+            </div>
+            <a href="/vps" class="mt-3 block text-center px-3 py-2 rounded-lg bg-teal text-white text-sm font-semibold hover:bg-teal-hover transition"><%= sidebarModule.button %></a>
+          <% } %>
+        </div>
+      <% } %>
+
+      <!-- hot posts -->
+      <div class="bg-white rounded-2xl border border-gray-100 p-4">
+        <h3 class="flex items-center gap-1.5 text-base font-black text-ink mb-3">
+          <span class="text-teal">//</span><%= t('blog.hotPosts') %>
+        </h3>
+        <% if (popular && popular.length) { %>
+          <ol class="space-y-3">
+            <% popular.forEach(function(post, i){ %>
+              <li class="flex gap-3">
+                <span class="shrink-0 w-5 h-5 rounded text-[11px] font-bold text-white flex items-center justify-center <%= tagColors[i % tagColors.length] %>"><%= i + 1 %></span>
+                <div class="min-w-0 flex-1">
+                  <a href="/post/<%= post.id %>" class="block text-sm font-medium text-ink hover:text-teal transition line-clamp-2 leading-snug"><%= pick(post, 'title') %></a>
+                  <div class="flex items-center gap-2 mt-1 text-[11px] text-gray-400">
+                    <span><%= (post.created_at || '').slice(0, 10) %></span>
+                    <% if (post.cat_slug) { %><span class="text-teal">· <%= pick(post, 'cat_name') %></span><% } %>
+                  </div>
+                </div>
+              </li>
+            <% }) %>
+          </ol>
+        <% } else { %>
+          <p class="text-sm text-gray-400"><%= t('home.noPosts') %></p>
+        <% } %>
+      </div>
+
+      <!-- hot tags (categories) -->
+      <div class="bg-white rounded-2xl border border-gray-100 p-4">
+        <h3 class="flex items-center gap-1.5 text-base font-black text-ink mb-3">
+          <span class="text-teal">//</span><%= t('blog.hotTags') %>
+        </h3>
+        <% if (categories && categories.length) { %>
+          <div class="flex flex-wrap gap-2">
+            <% categories.forEach(function(c, i){ %>
+              <a href="/category/<%= c.id %>"
+                 class="text-xs font-medium text-white px-2.5 py-1 rounded-md hover:opacity-90 transition <%= tagColors[i % tagColors.length] %>">
+                #<%= pick(c, 'name') %>
+              </a>
+            <% }) %>
+          </div>
+        <% } else { %>
+          <p class="text-sm text-gray-400"><%= t('blog.noTags') %></p>
+        <% } %>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<% if (provPages.length > 1) { %>
+<script>
+(function () {
+  const track = document.getElementById('provTrack');
+  const dots = document.getElementById('provDots');
+  if (!track || !dots) return;
+  const total = track.children.length;
+  if (total <= 1) return;
+  let idx = 0;
+  let timer = null;
+  function go(i) {
+    idx = (i + total) % total;
+    track.style.transform = 'translateX(-' + (idx * 100) + '%)';
+    Array.prototype.forEach.call(dots.children, function (d, k) {
+      if (k === idx) { d.classList.add('bg-teal', 'w-5'); d.classList.remove('bg-gray-300', 'w-1.5'); }
+      else { d.classList.remove('bg-teal', 'w-5'); d.classList.add('bg-gray-300', 'w-1.5'); }
+    });
+  }
+  dots.addEventListener('click', function (e) {
+    const b = e.target.closest('[data-i]');
+    if (b) { go(parseInt(b.getAttribute('data-i'), 10)); restart(); }
+  });
+  function restart() { if (timer) clearInterval(timer); timer = setInterval(function () { go(idx + 1); }, 5000); }
+  restart();
+})();
+</script>
+<% } %>
+
+<%- include('partials/footer') %>

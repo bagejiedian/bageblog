@@ -1,0 +1,207 @@
+    </div>
+  </main>
+</div>
+<script>
+(function () {
+  if (!window.fetch) return;
+
+  var LABEL = '<%= t("admin.translateToEn") %>';
+  var SHORT = 'EN';
+  var TRANSLATING = '<%= t("admin.translating") %>';
+  var EMPTY = '<%= t("admin.translateEmpty") %>';
+  var DONE = '<%= t("admin.translateDone") %>';
+  var FAILED = '<%= t("admin.translateFailed") %>';
+
+  document.querySelectorAll('form').forEach(function (form) {
+    if (form.hasAttribute('data-no-auto-translate')) return;
+    if (form.querySelector('[data-translate-form]')) return;
+
+    var pairs = [];
+    form.querySelectorAll('input[name$="_zh"], textarea[name$="_zh"]').forEach(function (zh) {
+      if (!zh.name || zh.type === 'hidden' || zh.type === 'file') return;
+      var en = form.querySelector('[name="' + zh.name.replace(/_zh$/, '_en') + '"]');
+      if (!en) return;
+      pairs.push({ zh: zh, en: en, name: zh.name });
+    });
+    if (!pairs.length) return;
+
+    var isGrid = form.classList.contains('grid');
+    var bar = document.createElement('div');
+    bar.className = isGrid ? 'flex items-center gap-2 col-span-full' : 'flex flex-wrap items-center gap-2 mb-3';
+
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = isGrid
+      ? 'px-2 py-1 rounded-md bg-teal text-white text-[11px] font-semibold hover:bg-teal-hover transition'
+      : 'px-3 py-1.5 rounded-lg bg-teal text-white text-xs font-semibold hover:bg-teal-hover transition';
+    button.textContent = isGrid ? SHORT : LABEL;
+    button.title = LABEL;
+
+    var status = document.createElement('span');
+    status.className = 'text-xs text-gray-400';
+
+    bar.appendChild(button);
+    bar.appendChild(status);
+    form.insertBefore(bar, form.firstElementChild);
+
+    button.addEventListener('click', async function () {
+      var payload = [];
+      pairs.forEach(function (pair, index) {
+        var value = pair.zh.value;
+        if (!value || !value.trim()) return;
+        var markdown = pair.zh.tagName === 'TEXTAREA' && /^(content_|about_)/.test(pair.name);
+        payload.push({ key: String(index), text: value, markdown: markdown });
+      });
+      if (!payload.length) {
+        status.textContent = EMPTY;
+        status.className = 'text-xs text-amber-600';
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = isGrid ? '…' : TRANSLATING;
+      status.textContent = '';
+      try {
+        var response = await fetch('/admin/translate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items: payload })
+        });
+        var data = await response.json();
+        if (!response.ok) throw new Error(data.error || FAILED);
+
+        var count = 0;
+        pairs.forEach(function (pair, index) {
+          var value = data.translations[String(index)];
+          if (value == null) return;
+          pair.en.value = value;
+          pair.en.dispatchEvent(new Event('input', { bubbles: true }));
+          pair.en.dispatchEvent(new Event('change', { bubbles: true }));
+          count++;
+        });
+
+        if (count) {
+          status.textContent = DONE;
+          status.className = 'text-xs text-green-600';
+        } else {
+          var firstError = data.errors && data.errors.length ? data.errors[0].error : FAILED;
+          status.textContent = firstError;
+          status.className = 'text-xs text-red-500';
+        }
+      } catch (error) {
+        status.textContent = error.message;
+        status.className = 'text-xs text-red-500';
+      } finally {
+        button.disabled = false;
+        button.textContent = isGrid ? SHORT : LABEL;
+      }
+    });
+  });
+})();
+</script>
+<script>
+(function () {
+  if (!window.fetch || !window.FormData) return;
+
+  var SAVED = '<%= t("admin.toastSaved") %>';
+  var DELETED = '<%= t("admin.toastDeleted") %>';
+  var FAILED = '<%= t("admin.toastFailed") %>';
+
+  var toastEl = null;
+  var hideTimer = null;
+  function toast(message, isError) {
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.setAttribute('role', 'status');
+      toastEl.style.cssText = 'position:fixed;left:50%;top:20px;transform:translate(-50%,-12px);z-index:9999;' +
+        'padding:10px 18px;border-radius:12px;font-size:14px;font-weight:600;color:#fff;' +
+        'box-shadow:0 8px 24px rgba(0,0,0,.15);opacity:0;transition:opacity .18s ease,transform .18s ease;' +
+        'pointer-events:none;font-family:inherit';
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = message;
+    toastEl.style.background = isError ? '#dc2626' : '#0f766e';
+    toastEl.style.opacity = '1';
+    toastEl.style.transform = 'translate(-50%,0)';
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(function () {
+      toastEl.style.opacity = '0';
+      toastEl.style.transform = 'translate(-50%,-12px)';
+    }, 2000);
+  }
+
+  function clearFlashCookie() {
+    document.cookie = 'flash=; Max-Age=0; path=/';
+  }
+
+  document.querySelectorAll('form').forEach(function (form) {
+    var method = (form.getAttribute('method') || 'get').toLowerCase();
+    if (method !== 'post') return;
+    var action = form.getAttribute('action');
+    if (!action) return;
+
+    var url;
+    try { url = new URL(action, window.location.origin); } catch (e) { return; }
+    if (/\/(login|logout|register)$/.test(url.pathname) || /translate/.test(url.pathname)) return;
+
+    var isDelete = /\/delete(\/|$)/.test(url.pathname);
+    var idField = form.querySelector('input[name="id"]');
+    // in-place saves: settings blocks, page copy, menu order, announcements, and edit forms that carry an id
+    var inPlace = /\/(settings|page-text|menu-order)$/.test(url.pathname)
+      || /\/announcement/.test(url.pathname)
+      || Boolean(idField && idField.value);
+    if (!isDelete && !inPlace) return;
+
+    form.addEventListener('submit', function (event) {
+      // an inline confirm() that returned false already cancelled the submit
+      if (event.defaultPrevented) return;
+      event.preventDefault();
+
+      var submitter = event.submitter || document.activeElement;
+      var buttons = form.querySelectorAll('button[type="submit"], button:not([type])');
+      buttons.forEach(function (b) { b.disabled = true; });
+      // 服务器只解析 urlencoded/json；纯文本表单用 URLSearchParams 发送，
+      // 含文件的表单继续用 multipart（由 multer 处理）
+      var fileInputs = form.querySelectorAll('input[type="file"]');
+      var hasFile = Array.prototype.some.call(fileInputs, function (i) { return i.files && i.files.length; });
+      var body = hasFile ? new FormData(form) : new URLSearchParams(new FormData(form));
+
+      fetch(url.href, {
+        method: 'POST',
+        body: body,
+        credentials: 'same-origin',
+        redirect: 'follow'
+      }).then(function (response) {
+        // session expired or permission problem: fall back to a real navigation
+        if (response.redirected && /\/admin\/login/.test(response.url)) {
+          window.location.href = response.url;
+          return;
+        }
+        if (!response.ok) {
+          // let the browser show the server-rendered error page
+          form.submit();
+          return;
+        }
+        clearFlashCookie();
+        // the page does not navigate now, so drop any pending scroll-restore markers
+        try {
+          Object.keys(sessionStorage).forEach(function (key) {
+            if (/^admin-(vps|nav)-(restore|open-once)/.test(key)) sessionStorage.removeItem(key);
+          });
+        } catch (e) { /* ignore */ }
+        toast(isDelete ? DELETED : SAVED, false);
+        if (isDelete && submitter) {
+          var row = submitter.closest('tr, li, div.grid, section, div.bg-white');
+          if (row) row.remove();
+        }
+      }).catch(function () {
+        toast(FAILED, true);
+      }).finally(function () {
+        buttons.forEach(function (b) { b.disabled = false; });
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

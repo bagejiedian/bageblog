@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="<%= lang === 'zh' ? 'zh-CN' : 'en' %>">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= pick(settings,'site_name') %> - <%= pick(settings,'tagline') %></title>
+  <meta name="description" content="<%= pick(settings,'tagline') %>" />
+  <% if (settings.site_icon) { %><link rel="icon" href="<%= settings.site_icon %>" /><% } %>
+  <link rel="alternate" type="application/rss+xml" title="<%= pick(settings,'site_name') %> RSS" href="/rss.xml?lang=<%= lang %>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script src="/theme.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            ink: '#10102e',
+            body: '#262657',
+            cream: '#faf9f5',
+            teal: {
+              DEFAULT: 'rgb(var(--accent-rgb) / <alpha-value>)',
+              hover: 'rgb(var(--accent-hover-rgb) / <alpha-value>)',
+              light: 'rgb(var(--accent-light-rgb) / <alpha-value>)',
+              soft: 'var(--accent-soft)'
+            }
+          },
+          fontFamily: { sans: ['"Noto Sans SC"', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="bg-cream text-body font-sans antialiased">
+  <%
+    const announceText = pick(settings, 'announce_text');
+    const announceButton = pick(settings, 'announce_button');
+    const announceLink = (settings.announce_link || '').trim();
+    const showAnnounce = settings.announce_enabled === '1' && (announceText || announceButton);
+    const adSides = [
+      { side: 'left', image: (settings.ad_left_image || '').trim() },
+      { side: 'right', image: (settings.ad_right_image || '').trim() }
+    ].filter(function (ad) { return settings['ad_' + ad.side + '_enabled'] === '1' && ad.image; });
+  %>
+  <% if (showAnnounce) { %>
+  <div class="announce-bar">
+    <div class="max-w-6xl 2xl:max-w-[1600px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm">
+      <% if (announceText) { %><span class="announce-text"><%= announceText %></span><% } %>
+      <% if (announceLink && announceButton) { %>
+        <a href="<%= announceLink %>" class="announce-cta" <%- /^https?:\/\//i.test(announceLink) ? 'target="_blank" rel="noopener noreferrer"' : '' %>><%= announceButton %> <span aria-hidden="true">›</span></a>
+      <% } %>
+    </div>
+  </div>
+  <% } %>
+
+  <% adSides.forEach(function (ad) { %>
+    <% const adUrl = (settings['ad_' + ad.side + '_url'] || '').trim(); %>
+    <% if (adUrl) { %>
+      <a href="<%= adUrl %>" class="side-ad side-ad-<%= ad.side %>" <%- /^https?:\/\//i.test(adUrl) ? 'target="_blank" rel="noopener noreferrer"' : '' %>>
+        <img src="<%= ad.image %>" alt="<%= settings['ad_' + ad.side + '_alt'] || '' %>" loading="lazy" />
+      </a>
+    <% } else { %>
+      <div class="side-ad side-ad-<%= ad.side %>">
+        <img src="<%= ad.image %>" alt="<%= settings['ad_' + ad.side + '_alt'] || '' %>" loading="lazy" />
+      </div>
+    <% } %>
+  <% }) %>
+
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur border-b border-gray-100">
+    <div class="max-w-6xl 2xl:max-w-[1600px] mx-auto px-4 h-16 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-2 font-black text-ink text-lg shrink-0">
+        <% if (settings.site_icon) { %>
+          <img src="<%= settings.site_icon %>" alt="" class="w-8 h-8 object-contain" />
+        <% } else { %>
+          <span class="text-2xl">🐦</span>
+        <% } %>
+        <span><%= pick(settings,'site_name') %></span>
+      </a>
+
+      <nav class="hidden xl:flex items-center gap-1 text-sm font-medium">
+        <% mainNav.forEach(function(item){ %>
+          <% if (item.kind === 'placeholder') { %>
+            <span class="px-3 py-2 rounded-lg select-none" aria-hidden="true">&nbsp;</span>
+          <% } else if (item.kind === 'group') { %>
+            <% if (item.children.length) { %>
+              <div class="relative group">
+                <button type="button" aria-haspopup="true" class="flex items-center gap-1 px-3 py-2 rounded-lg hover:bg-gray-100 <%= item.children.some((child) => child.url === path) ? 'text-teal' : 'text-body' %>">
+                  <%= pick(item, 'label') %>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="hidden group-hover:block group-focus-within:block absolute left-0 top-full w-40 py-2 bg-white border border-gray-100 rounded-xl shadow-xl z-50">
+                  <% item.children.forEach(function(child){ %>
+                    <a href="<%= child.url %>" <%- child.target_blank ? 'target="_blank" rel="noopener noreferrer"' : '' %> class="block px-4 py-2 text-body hover:bg-gray-100 hover:text-teal"><%= pick(child, 'label') %></a>
+                  <% }) %>
+                </div>
+              </div>
+            <% } %>
+          <% } else { %>
+            <a href="<%= item.url %>" <%- item.target_blank ? 'target="_blank" rel="noopener noreferrer"' : '' %> class="px-3 py-2 rounded-lg hover:bg-gray-100 <%= item.url === path ? 'text-teal' : 'text-body' %>"><%= pick(item, 'label') %></a>
+          <% } %>
+        <% }) %>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <form action="/search" method="get" class="hidden md:flex xl:hidden 2xl:flex items-center">
+          <input type="search" name="q" placeholder="<%= t('nav.searchPlaceholder') %>"
+            class="w-40 lg:w-56 px-3 py-1.5 text-sm bg-gray-50 border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-teal/40" />
+        </form>
+        <div class="hidden md:flex items-center gap-1">
+          <% socialNav.forEach(function(item){ %>
+            <a href="<%= item.url %>" <%- item.target_blank ? 'target="_blank" rel="noopener noreferrer"' : '' %> aria-label="<%= pick(item, 'label') %>" title="<%= pick(item, 'label') %>"
+              class="p-2 rounded-lg text-body hover:bg-gray-100 hover:text-teal transition">
+              <% if (item.icon) { %><%- include('nav-icon', { icon: item.icon, size: 18 }) %><% } else { %><span class="text-xs"><%= pick(item, 'label') %></span><% } %>
+            </a>
+          <% }) %>
+        </div>
+        <button type="button" data-theme-toggle aria-label="<%= t('theme.toggle') %>" title="<%= t('theme.toggle') %>"
+          class="p-2 rounded-full border border-gray-200 text-body hover:bg-gray-100 transition">
+          <svg class="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+          <svg class="theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/></svg>
+        </button>
+        <div class="relative">
+          <button type="button" data-accent-toggle aria-label="<%= t('theme.accent') %>" title="<%= t('theme.accent') %>"
+            class="p-2 rounded-full border border-gray-200 text-body hover:bg-gray-100 transition">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="9" r="1.1" fill="currentColor"/><circle cx="15" cy="9" r="1.1" fill="currentColor"/><circle cx="9" cy="15" r="1.1" fill="currentColor"/><circle cx="15" cy="15" r="1.1" fill="currentColor"/></svg>
+          </button>
+          <div data-accent-panel class="hidden absolute right-0 top-full mt-2 p-2.5 rounded-xl bg-white border border-gray-100 shadow-lg z-50">
+            <div class="flex items-center gap-2">
+              <button type="button" data-accent-choice="teal" class="accent-swatch" style="--swatch:#0d9488" aria-label="Teal" title="Teal"></button>
+              <button type="button" data-accent-choice="blue" class="accent-swatch" style="--swatch:#2563eb" aria-label="Blue" title="Blue"></button>
+              <button type="button" data-accent-choice="violet" class="accent-swatch" style="--swatch:#7c3aed" aria-label="Violet" title="Violet"></button>
+              <button type="button" data-accent-choice="orange" class="accent-swatch" style="--swatch:#ea580c" aria-label="Orange" title="Orange"></button>
+              <button type="button" data-accent-choice="rose" class="accent-swatch" style="--swatch:#e11d48" aria-label="Rose" title="Rose"></button>
+            </div>
+          </div>
+        </div>
+        <a href="/lang/<%= otherLang %>" class="text-sm font-semibold px-3 py-1.5 rounded-full bg-ink text-white hover:bg-teal transition">
+          <%= t('lang.switch') %>
+        </a>
+        <% if (currentUser) { %>
+          <div class="hidden sm:flex items-center gap-2 text-sm">
+            <span class="text-body"><%= currentUser.username %></span>
+            <% if (currentUser.role === 'admin') { %>
+              <a href="/admin" class="text-teal font-medium hover:underline"><%= t('nav.admin') %></a>
+            <% } %>
+            <form action="/logout" method="post" class="inline">
+              <button class="text-gray-500 hover:text-red-500" type="submit"><%= t('nav.logout') %></button>
+            </form>
+          </div>
+        <% } else { %>
+          <a href="/login" class="hidden sm:inline text-sm text-body hover:text-teal"><%= t('nav.login') %></a>
+          <a href="/register" class="hidden sm:inline text-sm px-3 py-1.5 rounded-full bg-teal text-white hover:bg-teal-hover"><%= t('nav.register') %></a>
+        <% } %>
+        <button id="menuBtn" class="xl:hidden p-2 text-ink" aria-label="menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="mobileMenu" class="hidden xl:hidden border-t border-gray-100 bg-white">
+      <div class="px-4 py-3 flex flex-col gap-1 text-sm">
+        <form action="/search" method="get" class="mb-2">
+          <input type="search" name="q" placeholder="<%= t('nav.searchPlaceholder') %>" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg" />
+        </form>
+        <% mainNav.forEach(function(item){ %>
+          <% if (item.kind === 'placeholder') { %>
+            <span class="px-2 py-2 rounded select-none" aria-hidden="true">&nbsp;</span>
+          <% } else if (item.kind === 'group') { %>
+            <% if (item.children.length) { %>
+              <details class="nav-details rounded">
+                <summary class="px-2 py-2 rounded hover:bg-gray-100 cursor-pointer flex items-center justify-between">
+                  <span><%= pick(item, 'label') %></span>
+                  <svg class="nav-chevron transition-transform" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </summary>
+                <div class="ml-3 pl-3 border-l border-gray-200 flex flex-col">
+                  <% item.children.forEach(function(child){ %>
+                    <a href="<%= child.url %>" <%- child.target_blank ? 'target="_blank" rel="noopener noreferrer"' : '' %> class="px-2 py-2 rounded hover:bg-gray-100 hover:text-teal"><%= pick(child, 'label') %></a>
+                  <% }) %>
+                </div>
+              </details>
+            <% } %>
+          <% } else { %>
+            <a href="<%= item.url %>" <%- item.target_blank ? 'target="_blank" rel="noopener noreferrer"' : '' %> class="px-2 py-2 rounded hover:bg-gray-100 <%= item.url === path ? 'text-teal' : '' %>"><%= pick(item, 'label') %></a>
+          <% } %>
+        <% }) %>
+        <div class="md:hidden flex items-center gap-4 px-2 py-2">
+          <% socialNav.forEach(function(item){ %>
+            <a href="<%= item.url %>" <%- item.target_blank ? 'target="_blank" rel="noopener noreferrer"' : '' %> aria-label="<%= pick(item, 'label') %>" class="text-body hover:text-teal">
+              <% if (item.icon) { %><%- include('nav-icon', { icon: item.icon, size: 18 }) %><% } else { %><%= pick(item, 'label') %><% } %>
+            </a>
+          <% }) %>
+        </div>
+        <% if (currentUser) { %>
+          <span class="px-2 py-2 text-gray-500"><%= currentUser.username %></span>
+          <% if (currentUser.role === 'admin') { %><a href="/admin" class="px-2 py-2 text-teal"><%= t('nav.admin') %></a><% } %>
+          <form action="/logout" method="post"><button class="px-2 py-2 text-left text-red-500"><%= t('nav.logout') %></button></form>
+        <% } else { %>
+          <a href="/login" class="px-2 py-2"><%= t('nav.login') %></a>
+          <a href="/register" class="px-2 py-2 text-teal font-medium"><%= t('nav.register') %></a>
+        <% } %>
+      </div>
+    </div>
+  </header>
+  <script>
+    document.getElementById('menuBtn')?.addEventListener('click', () => {
+      document.getElementById('mobileMenu')?.classList.toggle('hidden');
+    });
+  </script>
+
+  <% if (flash) { %>
+    <div class="max-w-6xl mx-auto px-4 pt-4">
+      <div class="bg-teal-soft text-teal-hover text-sm px-4 py-2 rounded-lg"><%= flash %></div>
+    </div>
+  <% } %>
+
+  <main class="min-h-[60vh]">

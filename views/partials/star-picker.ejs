@@ -1,0 +1,46 @@
+<% /*
+  Reusable 1-5 star rating picker.
+  Params: name (form field), initial (1-5)
+  Click sets the value; hover previews; stars fill cumulatively (1..n lit).
+*/ %>
+<div class="star-picker inline-flex items-center gap-1" data-initial="<%= Number(initial) || 5 %>" role="radiogroup" aria-label="<%= t('review.ratingLabel') %>">
+  <% [1,2,3,4,5].forEach(function(v){ %>
+    <button type="button" data-star="<%= v %>" class="star-btn transition hover:scale-110" aria-label="<%= v %>">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"
+        class="<%= (Number(initial) || 5) >= v ? 'text-amber-400' : 'text-gray-200' %>">
+        <path d="M12 2.5l2.9 6.1 6.7.6-5.1 4.4 1.5 6.5L12 16.9 6 20.1l1.5-6.5L2.4 9.2l6.7-.6z"/>
+      </svg>
+    </button>
+  <% }) %>
+  <input type="hidden" name="<%= name %>" class="rating-value" value="<%= Number(initial) || 5 %>" />
+</div>
+<script>
+  document.querySelectorAll('.star-picker').forEach(function (picker) {
+    if (picker.dataset.bound) return;
+    picker.dataset.bound = '1';
+    var hidden = picker.querySelector('.rating-value');
+    function paint(n) {
+      picker.querySelectorAll('.star-btn').forEach(function (btn) {
+        var svg = btn.querySelector('svg');
+        var on = Number(btn.dataset.star) <= n;
+        svg.classList.toggle('text-amber-400', on);
+        svg.classList.toggle('text-gray-200', !on);
+      });
+    }
+    picker.addEventListener('click', function (e) {
+      var btn = e.target.closest('.star-btn');
+      if (!btn) return;
+      hidden.value = btn.dataset.star;
+      paint(Number(btn.dataset.star));
+    });
+    // hover preview: light up to the hovered star, restore on leave
+    picker.addEventListener('mouseover', function (e) {
+      var btn = e.target.closest('.star-btn');
+      if (btn) paint(Number(btn.dataset.star));
+    });
+    picker.addEventListener('mouseleave', function () {
+      paint(Number(hidden.value) || 5);
+    });
+    paint(Number(hidden.value) || 5);
+  });
+</script>

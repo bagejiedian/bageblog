@@ -1,0 +1,122 @@
+<% const v = (f) => item && item[f] != null ? item[f] : ''; %>
+<% const isEdit = item && item.id; %>
+<%- include('partials/head', { title: isEdit ? t('admin.editCommand') : t('admin.newCommand'), active: 'nav-categories' }) %>
+
+<div class="flex items-center gap-3 mb-6">
+  <a href="/admin/nav-categories" class="text-gray-400 hover:text-ink transition" aria-label="back">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+  </a>
+  <h1 class="text-2xl font-black text-ink"><%= isEdit ? t('admin.editCommand') : t('admin.newCommand') %></h1>
+</div>
+
+<% if (error) { %>
+  <div class="mb-4 text-sm bg-red-50 text-red-600 px-4 py-2 rounded-lg max-w-xl"><%= error %></div>
+<% } %>
+
+<div class="flex flex-col xl:flex-row gap-6 items-start">
+  <form action="/admin/commands" method="post" enctype="multipart/form-data" class="bg-white rounded-2xl border border-gray-100 p-6 w-full max-w-xl space-y-4">
+    <% if (isEdit) { %><input type="hidden" name="id" value="<%= item.id %>" /><% } %>
+
+    <div class="grid gap-4 md:grid-cols-3">
+      <div class="md:col-span-2">
+        <label class="block text-sm font-medium text-body mb-1"><%= t('admin.cmdTitle') %></label>
+        <input type="text" name="title" id="f-title" value="<%= v('title') %>" required placeholder="一键安装 WordPress"
+          class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-body mb-1"><%= t('admin.cmdIcon') %></label>
+        <input type="text" name="icon" id="f-icon" value="<%= v('icon') %>" placeholder="🚀 或 图片URL"
+          class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+      </div>
+    </div>
+    <p class="text-xs text-gray-400 -mt-2"><%= t('admin.cmdIconHint') %></p>
+
+    <div>
+      <label class="block text-sm font-medium text-body mb-1"><%= t('admin.iconUpload') %></label>
+      <input type="file" name="icon_file" id="f-icon-file" accept="image/png,image/jpeg,image/gif,image/webp"
+        class="block w-full text-xs text-gray-500 file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-gray-100 file:text-body file:text-xs file:font-semibold hover:file:bg-gray-200" />
+      <p class="mt-1 text-xs text-gray-400"><%= t('admin.iconPriority') %></p>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium text-body mb-1"><%= t('admin.cmdText') %></label>
+      <textarea name="command" id="f-command" rows="4" required placeholder="bash <(curl -sL kejilion.sh)&#10;wp"
+        class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg font-mono text-sm resize-y focus:outline-none focus:ring-2 focus:ring-teal/40"><%= v('command') %></textarea>
+      <p class="mt-1 text-xs text-gray-400"><%= t('admin.cmdTextHint') %></p>
+    </div>
+
+    <div class="border-t border-gray-100 pt-4 grid gap-4 md:grid-cols-2 items-end">
+      <div>
+        <label class="block text-sm font-medium text-body mb-1"><%= t('admin.navSort') %></label>
+        <input type="number" name="sort" value="<%= v('sort') || 0 %>"
+          class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+      </div>
+      <label class="inline-flex items-center gap-2 text-sm text-body pb-2.5">
+        <input type="checkbox" name="enabled" value="1" <%= (!isEdit || item.enabled) ? 'checked' : '' %> class="rounded border-gray-300 text-teal focus:ring-teal/40" />
+        <%= t('admin.navEnabled') %>
+      </label>
+    </div>
+
+    <div class="flex items-center gap-3 pt-2">
+      <button type="submit" class="px-6 py-2.5 rounded-lg bg-teal text-white text-sm font-semibold hover:bg-teal-hover transition"><%= t('common.save') %></button>
+      <a href="/admin/nav-categories" class="px-4 py-2.5 rounded-lg border border-gray-200 text-sm font-semibold text-body hover:border-gray-300 transition"><%= t('common.cancel') %></a>
+    </div>
+  </form>
+
+  <div class="w-full max-w-sm xl:sticky xl:top-20">
+    <p class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-3"><%= t('admin.livePreview') %></p>
+    <div class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-9 h-9 rounded-lg flex items-center justify-center overflow-hidden shrink-0 text-xl leading-none" id="p-icon-wrap">
+          <span id="p-icon-text"><%= v('icon') || '⚡' %></span>
+          <img id="p-icon-img" src="" alt="" class="hidden w-full h-full object-contain" />
+        </div>
+        <h2 id="p-title" class="font-bold text-ink truncate"><%= v('title') || '命令名称' %></h2>
+      </div>
+      <div class="flex items-stretch gap-2 rounded-xl bg-gray-50 border border-gray-100 px-3 py-2.5">
+        <pre id="p-command" class="flex-1 min-w-0 text-[11px] leading-relaxed font-mono text-body/80 whitespace-pre-wrap break-all"><%= v('command') || 'command' %></pre>
+        <span class="self-center shrink-0 px-3 py-1.5 rounded-lg bg-[#3b82f6] text-white text-xs font-semibold"><%= t('cmd.copy') %></span>
+      </div>
+    </div>
+    <p class="mt-3 text-xs text-gray-400"><%= t('admin.previewHint') %></p>
+  </div>
+</div>
+
+<script>
+(function () {
+  var titleInput = document.getElementById('f-title');
+  var iconInput = document.getElementById('f-icon');
+  var cmdInput = document.getElementById('f-command');
+
+  titleInput.addEventListener('input', function () {
+    document.getElementById('p-title').textContent = titleInput.value.trim() || '命令名称';
+  });
+  cmdInput.addEventListener('input', function () {
+    document.getElementById('p-command').textContent = cmdInput.value.trim() || 'command';
+  });
+  iconInput.addEventListener('input', function () {
+    var value = iconInput.value.trim();
+    var text = document.getElementById('p-icon-text');
+    var img = document.getElementById('p-icon-img');
+    if (value.indexOf('http') === 0 || value.indexOf('/uploads/') === 0) {
+      img.src = value; img.classList.remove('hidden'); text.classList.add('hidden');
+    } else {
+      img.classList.add('hidden'); img.removeAttribute('src');
+      text.textContent = value || '⚡'; text.classList.remove('hidden');
+    }
+  });
+
+  var iconFile = document.getElementById('f-icon-file');
+  iconFile.addEventListener('change', function () {
+    var file = iconFile.files && iconFile.files[0];
+    if (!file) return;
+    var text = document.getElementById('p-icon-text');
+    var img = document.getElementById('p-icon-img');
+    img.src = URL.createObjectURL(file);
+    img.classList.remove('hidden');
+    text.classList.add('hidden');
+  });
+})();
+</script>
+
+<%- include('partials/foot') %>

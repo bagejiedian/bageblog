@@ -1,0 +1,68 @@
+<%- include('partials/header') %>
+
+<!-- HERO -->
+<% if (settings.home_hero_enabled !== '0') { %>
+<section class="relative overflow-hidden">
+  <div class="absolute inset-0 bg-gradient-to-br from-teal via-teal-hover to-ink opacity-95"></div>
+  <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(circle at 20% 30%, white 1px, transparent 1px); background-size: 32px 32px;"></div>
+  <div class="relative max-w-6xl mx-auto px-4 py-20 md:py-28 text-center text-white">
+    <p class="text-sm md:text-base uppercase tracking-widest text-teal-light/90 mb-4">Bage Node · 八哥节点</p>
+    <h1 class="text-4xl md:text-6xl font-black tracking-tight mb-4"><%= pick(settings,'site_name') %></h1>
+    <p class="text-lg md:text-2xl text-white/90 mb-2"><%= pick(settings,'tagline') %></p>
+    <p class="max-w-2xl mx-auto text-white/75 mt-4 leading-relaxed"><%= pick(settings,'hero') %></p>
+    <div class="mt-8 flex items-center justify-center gap-3 flex-wrap">
+      <a href="<%= settings.hero_primary_url || '#posts' %>" class="px-6 py-3 rounded-full bg-white text-teal-hover font-semibold hover:bg-teal-light hover:text-white transition shadow-lg"><%= pick(settings,'hero_primary_text') || t('home.heroCtaRead') %></a>
+      <a href="<%= settings.hero_secondary_url || '/about' %>" class="px-6 py-3 rounded-full border border-white/40 text-white font-semibold hover:bg-white/10 transition"><%= pick(settings,'hero_secondary_text') || t('home.heroCtaAbout') %></a>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- INTRO -->
+<% if (settings.home_intro_enabled !== '0') { %>
+<section class="max-w-4xl mx-auto px-4 py-16">
+  <h2 class="text-2xl md:text-3xl font-black text-ink mb-4"><%= t('home.introTitle') %></h2>
+  <p class="text-body/80 leading-relaxed text-lg"><%= pick(settings,'intro') %></p>
+</section>
+<% } %>
+
+<!-- FEATURED -->
+<% if (settings.home_featured_enabled !== '0' && featured && featured.length) { %>
+<section class="max-w-6xl mx-auto px-4 pb-8">
+  <div class="flex items-end justify-between mb-6">
+    <h2 class="text-2xl md:text-3xl font-black text-ink"><%= t('home.featuredTitle') %></h2>
+  </div>
+  <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    <% featured.forEach(function(post){ %>
+      <%- include('partials/post-card', { post: post }) %>
+    <% }) %>
+  </div>
+</section>
+<% } %>
+
+<!-- LATEST GRID -->
+<% if (settings.home_latest_enabled !== '0') { %>
+<section id="posts" class="max-w-6xl mx-auto px-4 py-12">
+  <div class="flex items-end justify-between mb-6 flex-wrap gap-3">
+    <h2 class="text-2xl md:text-3xl font-black text-ink"><%= t('home.latestTitle') %></h2>
+    <div class="flex items-center gap-1 bg-white rounded-full p-1 border border-gray-200 text-sm">
+      <a href="?sort=date" class="px-4 py-1.5 rounded-full <%= sort !== 'views' ? 'bg-ink text-white' : 'text-gray-500' %>"><%= t('home.sortLatest') %></a>
+      <a href="?sort=views" class="px-4 py-1.5 rounded-full <%= sort === 'views' ? 'bg-ink text-white' : 'text-gray-500' %>"><%= t('home.sortViews') %></a>
+    </div>
+  </div>
+
+  <% if (posts && posts.length) { %>
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <% posts.forEach(function(post){ %>
+        <%- include('partials/post-card', { post: post }) %>
+      <% }) %>
+    </div>
+
+    <%- include('partials/pagination', { base: '?sort=' + sort + '&', page: page, totalPages: totalPages }) %>
+  <% } else { %>
+    <p class="text-center text-gray-400 py-16"><%= t('home.noPosts') %></p>
+  <% } %>
+</section>
+<% } %>
+
+<%- include('partials/footer') %>

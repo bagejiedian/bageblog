@@ -1,0 +1,18 @@
+<% if (totalPages > 1) { %>
+<nav class="mt-12 flex items-center justify-center gap-2 flex-wrap">
+  <% if (page > 1) { %>
+    <a href="<%= base %>page=<%= page-1 %>" class="px-4 py-2 rounded-full border border-gray-200 bg-white text-sm hover:border-teal hover:text-teal"><%= t('home.prev') %></a>
+  <% } %>
+  <% var pages = []; for (var i = 1; i <= totalPages; i++) { if (i === 1 || i === totalPages || (i >= page-1 && i <= page+1)) pages.push(i); else if (pages[pages.length-1] !== '...') pages.push('...'); } %>
+  <% pages.forEach(function(p){ %>
+    <% if (p === '...') { %>
+      <span class="px-2 text-gray-400">…</span>
+    <% } else { %>
+      <a href="<%= base %>page=<%= p %>" class="min-w-[40px] text-center px-3 py-2 rounded-full text-sm <%= p === page ? 'bg-teal text-white' : 'border border-gray-200 bg-white hover:border-teal hover:text-teal' %>"><%= p %></a>
+    <% } %>
+  <% }) %>
+  <% if (page < totalPages) { %>
+    <a href="<%= base %>page=<%= page+1 %>" class="px-4 py-2 rounded-full border border-gray-200 bg-white text-sm hover:border-teal hover:text-teal"><%= t('home.next') %></a>
+  <% } %>
+</nav>
+<% } %>

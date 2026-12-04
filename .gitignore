@@ -1,0 +1,20 @@
+# 依赖
+node_modules/
+
+# 运行时数据（SQLite 数据库等）
+data/
+
+# 后台上传的图片
+public/uploads/
+
+# 日志与进程文件
+*.log
+npm-debug.log*
+pm2*.log
+.pm2/
+
+# 编辑器 / 系统文件
+.trae/
+.DS_Store
+Thumbs.db
+desktop.ini

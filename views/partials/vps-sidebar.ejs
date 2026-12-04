@@ -1,0 +1,72 @@
+<aside class="vps-sidebar hidden lg:block w-56 shrink-0">
+  <%
+    const sbBase = typeof base !== 'undefined' && base ? base : '/vps';
+    // 「全部总表」也当作一个分组，始终展示全部服务商
+    const sbAllProviders = (typeof allProviders !== 'undefined' && allProviders) ? allProviders : [];
+    function providerLink(p) {
+      const active = current === p.slug;
+      return active
+        ? 'flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm bg-teal-soft text-teal-hover font-semibold'
+        : 'flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm text-body hover:bg-gray-50 hover:text-teal';
+    }
+  %>
+  <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-1">
+    <%
+      const sbTitleEnabled = settings.vps_sidebar_title_enabled === undefined || settings.vps_sidebar_title_enabled === '1';
+      const sbTitle = pick(settings, 'vps_sidebar_title') || t('vps.directory');
+      const sbAllLabel = pick(settings, 'vps_sidebar_all_label') || t('vps.allReviews');
+      // 分开设置各段文字大小（px），0 表示默认
+      const pxStyle = function (value) {
+        const px = parseInt(value, 10) || 0;
+        return px > 0 ? ('font-size:' + px + 'px') : '';
+      };
+      const sbTitleStyle = pxStyle(settings.vps_sidebar_title_size);
+      const sbAllStyle = pxStyle(settings.vps_sidebar_all_size);
+    %>
+    <% if (sbTitleEnabled) { %>
+      <p class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-3" style="<%= sbTitleStyle %>"><%= sbTitle %></p>
+    <% } %>
+    <!-- 仅保留「全部总表」，默认展开；原有手风琴交互逻辑保持不变 -->
+    <details class="group mt-3" open>
+      <summary class="flex items-center gap-1 px-1 py-1 rounded-lg cursor-pointer list-none select-none hover:bg-gray-50/70 [&::-webkit-details-marker]:hidden">
+        <svg class="group-chev shrink-0 text-gray-300 transition-transform" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        <a href="<%= sbBase %>?all=1" style="<%= sbAllStyle %>" class="flex-1 min-w-0 flex items-center gap-1.5 text-sm font-semibold text-teal-hover hover:text-teal">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span class="truncate"><%= sbAllLabel %></span>
+        </a>
+      </summary>
+      <div class="flex flex-col mt-1">
+        <% sbAllProviders.forEach(function(p){ %>
+          <a href="<%= sbBase %>/<%= p.slug %>" class="<%= providerLink(p) %>">
+            <span class="w-5 h-5 rounded bg-white border border-gray-100 flex items-center justify-center overflow-hidden shrink-0">
+              <% if (p.icon) { %>
+                <img src="<%= p.icon %>" alt="" class="w-full h-full object-contain" loading="lazy" />
+              <% } else { %>
+                <span class="text-[9px] font-bold text-gray-400"><%= p.short %></span>
+              <% } %>
+            </span>
+            <span class="truncate"><%= pick(p, 'name') %></span>
+          </a>
+        <% }) %>
+      </div>
+    </details>
+  </div>
+</aside>
+<style>
+  .group > summary::-webkit-details-marker { display: none; }
+  .group[open] > summary .group-chev { transform: rotate(90deg); }
+</style>
+<script>
+  // 点击哪个分组就展开哪个，同时收起其它分组（当前仅保留「全部总表」）
+  (function () {
+    var groups = Array.prototype.slice.call(document.querySelectorAll('.vps-sidebar details.group'));
+    groups.forEach(function (item) {
+      item.addEventListener('toggle', function () {
+        if (!item.open) return;
+        groups.forEach(function (other) {
+          if (other !== item) other.open = false;
+        });
+      });
+    });
+  })();
+</script>

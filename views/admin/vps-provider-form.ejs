@@ -1,0 +1,194 @@
+<% const v = (f) => provider && provider[f] != null ? provider[f] : ''; %>
+<% const chk = (f) => (provider && provider[f]) ? 'checked' : ''; %>
+<% const isEdit = provider && provider.id; %>
+<%- include('partials/head', { title: isEdit ? t('admin.editProvider') : t('admin.newProvider'), active: provider && provider.kind === 'proxy' ? 'proxy' : 'vps' }) %>
+
+<h1 class="text-2xl font-black text-ink mb-6"><%= isEdit ? t('admin.editProvider') : t('admin.newProvider') %></h1>
+
+<% if (error) { %>
+  <div class="mb-4 text-sm bg-red-50 text-red-600 px-4 py-2 rounded-lg max-w-xl"><%= error %></div>
+<% } %>
+
+<form action="/admin/vps/providers" method="post" enctype="multipart/form-data" class="bg-white rounded-2xl border border-gray-100 p-6 max-w-2xl space-y-4">
+  <% if (isEdit) { %><input type="hidden" name="id" value="<%= provider.id %>" /><% } %>
+  <div>
+    <label class="block text-sm font-medium text-body mb-1"><%= t('admin.providerKind') %></label>
+    <select name="kind" class="w-full md:w-1/2 px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40">
+      <option value="vps" <%= (provider && provider.kind === 'proxy') ? '' : 'selected' %>><%= t('admin.kindVps') %></option>
+      <option value="proxy" <%= (provider && provider.kind === 'proxy') ? 'selected' : '' %>><%= t('admin.kindProxy') %></option>
+    </select>
+    <p class="text-xs text-gray-400 mt-1"><%= t('admin.providerKindHint') %></p>
+  </div>
+  <div>
+    <label class="block text-sm font-medium text-body mb-1"><%= t('admin.providerGroup') %></label>
+    <div class="flex flex-wrap gap-x-5 gap-y-2 px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-lg">
+      <% const chosenGroups = (typeof providerGroupIds !== 'undefined' && providerGroupIds) ? providerGroupIds : ((provider && provider.group_id) ? [provider.group_id] : []); %>
+      <% if (!(groups || []).length) { %>
+        <span class="text-xs text-gray-400"><%= t('admin.noGroupsYet') %></span>
+      <% } %>
+      <% (groups || []).forEach(function(g){ %>
+        <label class="inline-flex items-center gap-1.5 text-sm text-body cursor-pointer">
+          <input type="checkbox" name="group_ids" value="<%= g.id %>" <%= chosenGroups.indexOf(g.id) >= 0 ? 'checked' : '' %> class="w-4 h-4" />
+          <%= g.name_zh %>
+        </label>
+      <% }) %>
+    </div>
+    <p class="text-xs text-gray-400 mt-1"><%= t('admin.providerGroupMultiHint') %></p>
+  </div>
+  <div class="grid gap-4 md:grid-cols-2">
+    <div>
+      <label class="block text-sm font-medium text-body mb-1"><%= t('admin.providerName') %> (ZH)</label>
+      <input type="text" name="name_zh" value="<%= v('name_zh') %>" required
+        class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-body mb-1"><%= t('admin.providerName') %> (EN)</label>
+      <input type="text" name="name_en" value="<%= v('name_en') %>"
+        class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+    </div>
+  </div>
+  <div class="grid gap-4 md:grid-cols-3">
+    <div>
+      <label class="block text-sm font-medium text-body mb-1"><%= t('admin.providerShort') %></label>
+      <input type="text" name="short" value="<%= v('short') %>" maxlength="4" placeholder="CC"
+        class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg font-mono text-sm focus:outline-none focus:ring-2 focus:ring-teal/40" />
+    </div>
+    <div class="md:col-span-2">
+      <label class="block text-sm font-medium text-body mb-1"><%= t('admin.providerUrl') %></label>
+      <input type="url" name="url" value="<%= v('url') %>" required placeholder="https://..."
+        class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg font-mono text-sm focus:outline-none focus:ring-2 focus:ring-teal/40" />
+    </div>
+    <div class="md:col-span-3 grid gap-3 md:grid-cols-2">
+      <div>
+        <label class="block text-sm font-medium text-body mb-1"><%= t('admin.providerTestIp') %></label>
+        <input type="url" name="test_ip_url" value="<%= v('test_ip_url') %>" placeholder="https://..."
+          class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg font-mono text-sm focus:outline-none focus:ring-2 focus:ring-teal/40" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-body mb-1"><%= t('admin.providerTestIpLabel') %></label>
+        <input type="text" name="test_ip_label" value="<%= v('test_ip_label') %>" placeholder="测试IP" maxlength="20"
+          class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal/40" />
+      </div>
+      <p class="md:col-span-2 text-[11px] text-gray-400"><%= t('admin.providerTestIpHint') %></p>
+    </div>
+  </div>
+  <div class="grid gap-4 md:grid-cols-2">
+    <div>
+      <label class="block text-sm font-medium text-body mb-1"><%= t('admin.providerDescription') %> (ZH)</label>
+      <textarea name="description_zh" rows="4" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg resize-y focus:outline-none focus:ring-2 focus:ring-teal/40"><%= v('description_zh') %></textarea>
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-body mb-1"><%= t('admin.providerDescription') %> (EN)</label>
+      <textarea name="description_en" rows="4" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg resize-y focus:outline-none focus:ring-2 focus:ring-teal/40"><%= v('description_en') %></textarea>
+    </div>
+  </div>
+  <div class="grid gap-4 md:grid-cols-2 items-end">
+    <div>
+      <label class="block text-sm font-medium text-body mb-1"><%= t('admin.navSort') %></label>
+      <input type="number" name="sort" value="<%= v('sort') || 0 %>"
+        class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal/40" />
+    </div>
+    <label class="inline-flex items-center gap-2 text-sm text-body pb-2">
+      <input type="checkbox" name="enabled" value="1" <%= isEdit ? chk('enabled') : 'checked' %> />
+      <%= t('admin.navEnabled') %>
+    </label>
+  </div>
+  <!-- icon -->
+  <div class="border-t border-gray-100 pt-4">
+    <h2 class="font-black text-ink mb-4"><%= t('admin.providerIcon') %></h2>
+    <div class="flex items-start gap-4">
+      <div class="w-16 h-16 rounded-2xl border border-gray-100 bg-white flex items-center justify-center overflow-hidden shrink-0">
+        <% if (v('icon')) { %>
+          <img src="<%= v('icon') %>" alt="" class="w-full h-full object-contain p-1" />
+        <% } else { %>
+          <span class="text-base font-black text-teal"><%= v('short') || '—' %></span>
+        <% } %>
+      </div>
+      <div class="flex-1 space-y-2">
+        <div>
+          <label class="block text-sm font-medium text-body mb-1"><%= t('admin.providerIconUpload') %></label>
+          <input type="file" name="icon_file" accept="image/png,image/jpeg,image/gif,image/webp"
+            class="block w-full text-xs text-gray-500 file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-gray-100 file:text-body file:text-xs file:font-semibold hover:file:bg-gray-200" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-body mb-1"><%= t('admin.providerIconUrl') %></label>
+          <input type="text" name="icon_url" value="<%= v('icon') %>" placeholder="https://... 或 /uploads/..."
+            class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg font-mono text-sm focus:outline-none focus:ring-2 focus:ring-teal/40" />
+        </div>
+        <p class="text-xs text-gray-400"><%= t('admin.providerIconHint') %></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- detail page meta -->
+  <div class="border-t border-gray-100 pt-4">
+    <h2 class="font-black text-ink mb-4"><%= t('admin.providerDetail') %></h2>
+    <div class="grid gap-4 md:grid-cols-2">
+      <div>
+        <label class="block text-sm font-medium text-body mb-1"><%= t('admin.providerSlug') %></label>
+        <input type="text" name="slug" value="<%= v('slug') %>" placeholder="<%= t('admin.postSlugHint') %>"
+          class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg font-mono text-sm focus:outline-none focus:ring-2 focus:ring-teal/40" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-body mb-1"><%= t('admin.providerRating') %></label>
+        <input type="text" name="rating" value="<%= v('rating') %>" placeholder="E2 优秀"
+          class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-body mb-1"><%= t('admin.providerScore') %></label>
+        <input type="text" name="score" value="<%= v('score') %>" placeholder="9.1"
+          class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-body mb-1"><%= t('admin.providerReviewCount') %></label>
+        <input type="number" name="review_count" min="0" value="<%= v('review_count') || 0 %>"
+          class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-body mb-1"><%= t('admin.providerTicket') %></label>
+        <input type="text" name="ticket_speed" value="<%= v('ticket_speed') %>" placeholder="较快 / 一般"
+          class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-body mb-1"><%= t('admin.providerRefund') %></label>
+        <input type="text" name="refund_policy" value="<%= v('refund_policy') %>" placeholder="30天可退"
+          class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-body mb-1"><%= t('admin.providerRealName') %></label>
+        <input type="text" name="real_name" value="<%= v('real_name') %>" placeholder="否"
+          class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-body mb-1"><%= t('admin.providerPayment') %></label>
+        <input type="text" name="payment_methods" value="<%= v('payment_methods') %>" placeholder="支付宝 / PayPal"
+          class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-body mb-1"><%= t('admin.providerNotice') %> (ZH)</label>
+        <textarea name="notice_zh" rows="3" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg resize-y focus:outline-none focus:ring-2 focus:ring-teal/40" placeholder="详情页顶部黄色提示，留空则不显示"><%= v('notice_zh') %></textarea>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-body mb-1"><%= t('admin.providerNotice') %> (EN)</label>
+        <textarea name="notice_en" rows="3" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg resize-y focus:outline-none focus:ring-2 focus:ring-teal/40"><%= v('notice_en') %></textarea>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-body mb-1"><%= t('admin.providerDetail') %> (ZH)</label>
+        <textarea name="detail_zh" rows="5" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg font-mono text-sm resize-y focus:outline-none focus:ring-2 focus:ring-teal/40"><%= v('detail_zh') %></textarea>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-body mb-1"><%= t('admin.providerDetail') %> (EN)</label>
+        <textarea name="detail_en" rows="5" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg font-mono text-sm resize-y focus:outline-none focus:ring-2 focus:ring-teal/40"><%= v('detail_en') %></textarea>
+      </div>
+    </div>
+  </div>
+  <% if (isEdit) { %>
+    <p class="text-sm text-gray-500"><a href="/admin/vps/providers/<%= provider.id %>/plans" class="text-teal hover:underline"><%= t('admin.managePlans') %> →</a></p>
+  <% } %>
+  <div class="flex gap-2 pt-2">
+    <button class="px-6 py-2.5 rounded-lg bg-teal text-white font-semibold hover:bg-teal-hover" type="submit"><%= t('common.save') %></button>
+    <a href="<%= provider && provider.kind === 'proxy' ? '/admin/vps?kind=proxy' : '/admin/vps' %>" class="px-4 py-2.5 rounded-lg bg-gray-100 text-gray-600 text-sm hover:bg-gray-200"><%= t('common.cancel') %></a>
+  </div>
+</form>
+
+<%- include('partials/foot') %>

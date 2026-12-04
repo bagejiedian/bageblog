@@ -1,0 +1,99 @@
+<% const v = (f) => plan && plan[f] != null ? plan[f] : ''; %>
+<% const isEdit = plan && plan.id; %>
+<%- include('partials/head', { title: isEdit ? t('admin.editPlan') : t('admin.newPlan'), active: provider && provider.kind === 'proxy' ? 'proxy' : 'vps' }) %>
+
+<div class="mb-6">
+  <h1 class="text-2xl font-black text-ink"><%= isEdit ? t('admin.editPlan') : t('admin.newPlan') %></h1>
+  <p class="text-sm text-gray-500 mt-1"><%= pick(provider, 'name') %></p>
+</div>
+
+<% if (error) { %>
+  <div class="mb-4 text-sm bg-red-50 text-red-600 px-4 py-2 rounded-lg max-w-xl"><%= error %></div>
+<% } %>
+
+<form action="/admin/vps/plans" method="post" class="bg-white rounded-2xl border border-gray-100 p-6 max-w-3xl space-y-4">
+  <input type="hidden" name="provider_id" value="<%= provider.id %>" />
+  <% if (isEdit) { %><input type="hidden" name="id" value="<%= plan.id %>" /><% } %>
+
+  <div class="grid gap-4 md:grid-cols-3">
+    <div>
+      <label class="block text-sm font-medium text-body mb-1"><%= t('admin.planRegion') %></label>
+      <input type="text" name="region" value="<%= v('region') %>" placeholder="香港 / 美国"
+        class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+    </div>
+    <div class="md:col-span-2">
+      <label class="block text-sm font-medium text-body mb-1"><%= t('admin.planName') %></label>
+      <input type="text" name="name" value="<%= v('name') %>" required placeholder="KVM Pro"
+        class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+    </div>
+  </div>
+
+  <div class="grid gap-4 md:grid-cols-3">
+    <div>
+      <label class="block text-sm font-medium text-body mb-1"><%= t('admin.planPrice') %> (ZH)</label>
+      <input type="text" name="price" value="<%= v('price') %>" placeholder="$10/月"
+        class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-body mb-1"><%= t('admin.planPrice') %> (EN)</label>
+      <input type="text" name="price_en" value="<%= v('price_en') %>" placeholder="$10/month"
+        class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-body mb-1"><%= t('admin.planCpu') %></label>
+      <input type="text" name="cpu" value="<%= v('cpu') %>" placeholder="2"
+        class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-body mb-1"><%= t('admin.planMem') %></label>
+      <input type="text" name="memory" value="<%= v('memory') %>" placeholder="2G"
+        class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-body mb-1"><%= t('admin.planStorage') %></label>
+      <input type="text" name="storage" value="<%= v('storage') %>" placeholder="40G"
+        class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-body mb-1"><%= t('admin.planTraffic') %></label>
+      <input type="text" name="traffic" value="<%= v('traffic') %>" placeholder="1T"
+        class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-body mb-1"><%= t('admin.planBandwidth') %></label>
+      <input type="text" name="bandwidth" value="<%= v('bandwidth') %>" placeholder="1Gbps"
+        class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+    </div>
+  </div>
+
+  <div>
+    <label class="block text-sm font-medium text-body mb-1"><%= t('admin.planNote') %></label>
+    <input type="text" name="note" value="<%= v('note') %>" placeholder="可选备注"
+      class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal/40" />
+  </div>
+
+  <div>
+    <label class="block text-sm font-medium text-body mb-1"><%= t('admin.planUrl') %></label>
+    <input type="url" name="url" value="<%= v('url') %>" placeholder="https://..."
+      class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg font-mono text-sm focus:outline-none focus:ring-2 focus:ring-teal/40" />
+  </div>
+
+  <div class="grid gap-4 md:grid-cols-2 items-end">
+    <div>
+      <label class="block text-sm font-medium text-body mb-1"><%= t('admin.navSort') %></label>
+      <input type="number" name="sort" value="<%= v('sort') || 0 %>"
+        class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal/40" />
+    </div>
+    <label class="inline-flex items-center gap-2 text-sm text-body pb-2">
+      <input type="checkbox" name="enabled" value="1" <%= isEdit ? (plan.enabled ? 'checked' : '') : 'checked' %> />
+      <%= t('admin.navEnabled') %>
+    </label>
+  </div>
+
+  <div class="flex gap-2 pt-2">
+    <button class="px-6 py-2.5 rounded-lg bg-teal text-white font-semibold hover:bg-teal-hover" type="submit"><%= t('common.save') %></button>
+    <a href="/admin/vps/providers/<%= provider.id %>/plans" class="px-4 py-2.5 rounded-lg bg-gray-100 text-gray-600 text-sm hover:bg-gray-200"><%= t('common.cancel') %></a>
+  </div>
+</form>
+
+<%- include('partials/foot') %>

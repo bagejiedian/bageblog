@@ -1,0 +1,25 @@
+<%- include('partials/header') %>
+<section class="max-w-6xl mx-auto px-4 py-12">
+  <p class="text-sm text-teal font-semibold mb-2"><%= t('search.title') %></p>
+  <h1 class="text-3xl md:text-4xl font-black text-ink mb-2">
+    <% if (q) { %><%= t('search.for') %> "<%= q %>"<% } else { %><%= t('nav.search') %><% } %>
+  </h1>
+  <form action="/search" method="get" class="mt-6 mb-8 max-w-md">
+    <div class="flex gap-2">
+      <input type="search" name="q" value="<%= q %>" placeholder="<%= t('nav.searchPlaceholder') %>"
+        class="flex-1 px-4 py-2.5 bg-white border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-teal/40" />
+      <button class="px-5 py-2.5 rounded-full bg-ink text-white text-sm font-semibold hover:bg-teal" type="submit"><%= t('nav.search') %></button>
+    </div>
+  </form>
+  <% if (posts && posts.length) { %>
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <% posts.forEach(function(post){ %>
+        <%- include('partials/post-card', { post: post }) %>
+      <% }) %>
+    </div>
+    <%- include('partials/pagination', { base: '?q=' + encodeURIComponent(q) + '&', page: page, totalPages: totalPages }) %>
+  <% } else { %>
+    <p class="text-gray-400 py-16 text-center"><%= t('search.empty') %></p>
+  <% } %>
+</section>
+<%- include('partials/footer') %>

@@ -1,0 +1,19 @@
+<%
+  const m = String(methods || '').toLowerCase();
+  const has = (...keys) => keys.some((k) => m.includes(k));
+  const pills = [];
+  if (has('支付宝', 'alipay')) pills.push({ label: '支', cls: 'bg-sky-500', title: '支付宝' });
+  if (has('微信', 'wechat', 'weixin')) pills.push({ label: '微', cls: 'bg-green-500', title: '微信支付' });
+  if (has('paypal')) pills.push({ label: 'P', cls: 'bg-indigo-500', title: 'PayPal' });
+  if (has('信用卡', 'visa', 'mastercard', 'card', '银行卡')) pills.push({ label: '卡', cls: 'bg-slate-500', title: '信用卡' });
+  if (has('加密货币', 'crypto', 'usdt', 'btc', '比特币')) pills.push({ label: '₿', cls: 'bg-amber-500', title: '加密货币' });
+  const known = pills.length > 0;
+%>
+<% if (!m.trim()) { %>—<% } else if (!known) { %><span class="text-xs text-gray-500"><%= methods %></span><% } else { %>
+  <span class="inline-flex items-center gap-1 align-middle">
+    <% pills.forEach(function(pill){ %>
+      <span class="inline-flex items-center justify-center w-[18px] h-[18px] rounded text-[10px] font-bold text-white <%= pill.cls %>" title="<%= pill.title %>" aria-label="<%= pill.title %>"><%= pill.label %></span>
+    <% }) %>
+    <% if (m.includes('|') || m.includes('，') || m.includes(',')) { %><span class="sr-only"><%= methods %></span><% } %>
+  </span>
+<% } %>

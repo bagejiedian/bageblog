@@ -1,0 +1,290 @@
+<%- include('partials/head', { title: t('admin.navSites'), active: 'nav-categories' }) %>
+
+<div class="flex items-center justify-between gap-3 mb-6">
+  <div>
+    <h1 class="text-2xl font-black text-ink"><%= t('admin.navSites') %></h1>
+    <p class="text-sm text-gray-400 mt-1"><%= t('admin.navSitesHint') %></p>
+  </div>
+  <div class="flex items-center gap-2">
+    <a href="/nav" target="_blank" rel="noopener" class="px-4 py-2 rounded-lg border border-gray-200 text-sm font-semibold text-body hover:border-gray-300 transition whitespace-nowrap"><%= t('admin.viewFront') %></a>
+    <a href="/admin/nav-categories/new" class="px-4 py-2 rounded-lg bg-teal text-white text-sm font-semibold hover:bg-teal-hover transition whitespace-nowrap"><%= t('admin.newNavCategory') %></a>
+  </div>
+</div>
+
+<details class="bg-white rounded-2xl border border-gray-100 mb-6">
+  <summary class="px-5 py-4 cursor-pointer font-black text-ink"><%= t('admin.pageText') %></summary>
+  <form action="/admin/nav-categories/page-text" method="post" class="px-5 pb-5 grid gap-4 md:grid-cols-2">
+    <p class="md:col-span-2 text-xs text-gray-400 -mt-2"><%= t('admin.pageTextHint') %></p>
+    <label class="md:col-span-2 inline-flex items-center gap-2 text-sm text-body">
+      <input type="checkbox" name="search_enabled" value="1" <%= pageText.search_enabled ? 'checked' : '' %> />
+      <%= t('admin.dirSearchEnabled') %>
+    </label>
+    <label class="md:col-span-2 inline-flex items-center gap-2 text-sm text-body">
+      <input type="checkbox" name="all_enabled" value="1" <%= pageText.all_enabled ? 'checked' : '' %> />
+      <%= t('admin.dirAllEnabled') %>
+    </label>
+    <% [
+      ['dir_eyebrow', '顶部小标题', 'Eyebrow'],
+      ['dir_title', '页面标题', 'Title'],
+      ['dir_subtitle', '页面简介', 'Subtitle'],
+      ['dir_search_placeholder', '搜索框提示', 'Search placeholder'],
+      ['dir_empty', '空内容提示', 'Empty state'],
+      ['dir_no_match', '无搜索结果提示', 'No match'],
+      ['dir_no_desc', '无简介占位', 'No description'],
+      ['dir_uncategorized', '未分类名称', 'Uncategorized'],
+      ['dir_all_label', '全部工具名称', 'All tools label']
+    ].forEach(function(field){ %>
+      <div>
+        <label class="block text-sm font-medium text-body mb-1"><%= field[1] %> (ZH)</label>
+        <input type="text" name="<%= field[0] %>_zh" value="<%= pageText[field[0] + '_zh'] || '' %>" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal/40" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-body mb-1"><%= field[2] %> (EN)</label>
+        <input type="text" name="<%= field[0] %>_en" value="<%= pageText[field[0] + '_en'] || '' %>" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal/40" />
+      </div>
+    <% }) %>
+    <div class="md:col-span-2">
+      <button type="submit" class="px-4 py-2 rounded-lg bg-teal text-white text-sm font-semibold hover:bg-teal-hover"><%= t('common.save') %></button>
+    </div>
+  </form>
+</details>
+
+<% if (!groups.length && !uncategorized.length) { %>
+  <div class="bg-white rounded-2xl border border-gray-100 p-10 text-center text-gray-400"><%= t('admin.noNavCategories') %></div>
+<% } %>
+
+<div class="space-y-5">
+  <% groups.forEach(function(group){ %>
+    <section id="cat-<%= group.id %>" class="bg-white rounded-2xl border border-gray-100 overflow-hidden scroll-mt-24">
+      <div class="flex flex-wrap items-center gap-3 px-5 py-4 border-b border-gray-50">
+        <button type="button" data-collapse="cat-body-<%= group.id %>" aria-expanded="true" aria-label="<%= t('admin.collapseToggle') %>" title="<%= t('admin.collapseToggle') %>" class="collapse-toggle shrink-0 -ml-1 p-1 rounded-lg text-gray-400 hover:text-teal hover:bg-gray-50 transition">
+          <svg class="transition-transform" style="transform:rotate(90deg)" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+        <div class="w-10 h-10 rounded-xl border border-gray-100 bg-gray-50 flex items-center justify-center overflow-hidden shrink-0 text-gray-500">
+          <% if (group.icon) { %>
+            <%- include('../partials/nav-cat-icon', { icon: group.icon }) %>
+          <% } else { %>
+            <span class="text-sm font-black text-teal"><%= (group.name || '?').trim().charAt(0).toUpperCase() %></span>
+          <% } %>
+        </div>
+        <div class="flex-1 min-w-0">
+          <h2 class="font-black text-ink flex items-center gap-2">
+            <%= group.name %>
+            <span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 text-xs font-semibold"><%= group.sites.length %></span>
+          </h2>
+          <p class="text-xs text-gray-400 mt-0.5"><%= t('admin.navSort') %>：<%= group.sort %><% if (group.name_en) { %> · <%= group.name_en %><% } %></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <a href="/admin/nav-sites/new?category_id=<%= group.id %>" class="px-3 py-1.5 rounded-lg bg-teal-soft text-teal-hover text-xs font-semibold hover:bg-teal/10 transition"><%= t('admin.addLink') %></a>
+          <a href="/admin/nav-categories/<%= group.id %>/edit" class="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold hover:border-teal hover:text-teal transition"><%= t('admin.editNavCategory') %></a>
+          <form action="/admin/nav-categories/<%= group.id %>/delete" method="post" onsubmit="return confirm(<%= JSON.stringify(t('admin.confirmDeleteNavCategory')) %>)">
+            <button class="px-3 py-1.5 rounded-lg border border-red-100 text-xs font-semibold text-red-500 hover:bg-red-50 transition"><%= t('common.delete') %></button>
+          </form>
+        </div>
+      </div>
+      <div id="cat-body-<%= group.id %>">
+        <%- include('partials/nav-link-table', { sites: group.sites, emptyText: t('admin.noLinksYet'), batchId: 'batch-cat-' + group.id, categories: categories, anchor: 'cat-' + group.id }) %>
+      </div>
+    </section>
+  <% }) %>
+
+  <% if (uncategorized.length) { %>
+    <section id="cat-uncategorized" class="bg-white rounded-2xl border border-gray-100 overflow-hidden scroll-mt-24">
+      <div class="flex flex-wrap items-center gap-3 px-5 py-4 border-b border-gray-50">
+        <button type="button" data-collapse="cat-body-uncategorized" aria-expanded="true" aria-label="<%= t('admin.collapseToggle') %>" title="<%= t('admin.collapseToggle') %>" class="collapse-toggle shrink-0 -ml-1 p-1 rounded-lg text-gray-400 hover:text-teal hover:bg-gray-50 transition">
+          <svg class="transition-transform" style="transform:rotate(90deg)" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+        <div class="w-10 h-10 rounded-xl border border-dashed border-gray-200 bg-gray-50 flex items-center justify-center shrink-0 text-gray-400">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <h2 class="font-black text-ink flex items-center gap-2">
+            <%= t('admin.navSiteUncategorized') %>
+            <span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 text-xs font-semibold"><%= uncategorized.length %></span>
+          </h2>
+        </div>
+        <a href="/admin/nav-sites/new" class="px-3 py-1.5 rounded-lg bg-teal-soft text-teal-hover text-xs font-semibold hover:bg-teal/10 transition"><%= t('admin.addLink') %></a>
+      </div>
+      <div id="cat-body-uncategorized">
+        <%- include('partials/nav-link-table', { sites: uncategorized, emptyText: t('admin.noLinksYet'), batchId: 'batch-uncategorized', categories: categories, anchor: 'cat-uncategorized' }) %>
+      </div>
+    </section>
+  <% } %>
+
+  <!-- one-click setup commands -->
+  <section class="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+    <div class="flex flex-wrap items-center gap-3 px-5 py-4 border-b border-gray-50">
+      <div class="w-10 h-10 rounded-xl border border-gray-100 bg-gray-50 flex items-center justify-center shrink-0 text-lg overflow-hidden">
+        <% if (commandSection.icon && (commandSection.icon.indexOf('http') === 0 || commandSection.icon.indexOf('/uploads/') === 0)) { %>
+          <img src="<%= commandSection.icon %>" alt="" class="w-full h-full object-contain" />
+        <% } else { %>
+          <span><%= commandSection.icon || '⚡' %></span>
+        <% } %>
+      </div>
+      <div class="flex-1 min-w-0">
+        <h2 class="font-black text-ink flex items-center gap-2">
+          <%= commandSection.title_zh %>
+          <span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 text-xs font-semibold"><%= commands.length %></span>
+        </h2>
+        <p class="text-xs text-gray-400 mt-0.5"><%= t('admin.commandsHint') %></p>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="/nav#commands" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold hover:border-gray-300 transition"><%= t('admin.viewFront') %></a>
+        <a href="/admin/commands/new" class="px-3 py-1.5 rounded-lg bg-teal-soft text-teal-hover text-xs font-semibold hover:bg-teal/10 transition"><%= t('admin.newCommand') %></a>
+      </div>
+    </div>
+
+    <details class="px-5 py-3 border-b border-gray-50 bg-gray-50/40">
+      <summary class="text-xs font-semibold text-body cursor-pointer select-none"><%= t('admin.cmdSectionEdit') %></summary>
+      <form action="/admin/commands/settings" method="post" class="mt-3 grid gap-3 md:grid-cols-5 items-end">
+        <div>
+          <label class="block text-xs font-medium text-body mb-1"><%= t('admin.cmdTitle') %> (ZH)</label>
+          <input type="text" name="title_zh" value="<%= commandSection.title_zh %>" class="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal/40" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-body mb-1"><%= t('admin.cmdTitle') %> (EN)</label>
+          <input type="text" name="title_en" value="<%= commandSection.title_en %>" class="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal/40" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-body mb-1"><%= t('admin.cmdIcon') %></label>
+          <input type="text" name="icon" value="<%= commandSection.icon %>" class="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal/40" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-body mb-1"><%= t('admin.navSort') %></label>
+          <input type="number" name="sort" value="<%= commandSection.sort %>" class="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal/40" />
+          <p class="mt-1 text-[11px] leading-tight text-gray-400"><%= t('admin.cmdSortHint') %></p>
+        </div>
+        <button type="submit" class="px-4 py-2 rounded-lg bg-teal text-white text-sm font-semibold hover:bg-teal-hover transition"><%= t('common.save') %></button>
+      </form>
+    </details>
+
+    <% if (!commands.length) { %>
+      <p class="px-5 py-6 text-sm text-gray-400"><%= t('admin.noCommands') %></p>
+    <% } else { %>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <tbody class="divide-y divide-gray-50">
+            <% commands.forEach(function(item){ %>
+              <tr class="hover:bg-gray-50/60">
+                <td class="px-5 py-3">
+                  <div class="w-9 h-9 rounded-lg bg-gray-50 border border-gray-100 flex items-center justify-center text-lg overflow-hidden">
+                    <% if (item.icon && (item.icon.indexOf('http') === 0 || item.icon.indexOf('/uploads/') === 0)) { %>
+                      <img src="<%= item.icon %>" alt="" class="w-full h-full object-contain" />
+                    <% } else { %>
+                      <span><%= item.icon || '⚡' %></span>
+                    <% } %>
+                  </div>
+                </td>
+                <td class="px-5 py-3">
+                  <div class="font-medium text-ink"><%= item.title %></div>
+                  <code class="text-xs text-gray-400 whitespace-pre-line"><%= item.command %></code>
+                </td>
+                <td class="px-5 py-3 text-gray-500"><%= item.sort %></td>
+                <td class="px-5 py-3">
+                  <% if (item.enabled) { %>
+                    <span class="px-2 py-0.5 rounded-full bg-green-50 text-green-600 text-xs font-semibold"><%= t('admin.navEnabled') %></span>
+                  <% } else { %>
+                    <span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 text-xs font-semibold"><%= t('admin.navDisabled') %></span>
+                  <% } %>
+                </td>
+                <td class="px-5 py-3">
+                  <div class="flex items-center justify-end gap-2">
+                    <form action="/admin/commands/<%= item.id %>/move" method="post">
+                      <input type="hidden" name="direction" value="up" />
+                      <button type="submit" title="<%= t('admin.cmdMoveUp') %>" aria-label="<%= t('admin.cmdMoveUp') %>" class="px-2 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold text-body hover:border-teal hover:text-teal transition">↑</button>
+                    </form>
+                    <form action="/admin/commands/<%= item.id %>/move" method="post">
+                      <input type="hidden" name="direction" value="down" />
+                      <button type="submit" title="<%= t('admin.cmdMoveDown') %>" aria-label="<%= t('admin.cmdMoveDown') %>" class="px-2 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold text-body hover:border-teal hover:text-teal transition">↓</button>
+                    </form>
+                    <a href="/admin/commands/<%= item.id %>/edit" class="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold hover:border-teal hover:text-teal transition"><%= t('common.edit') %></a>
+                    <form action="/admin/commands/<%= item.id %>/delete" method="post" onsubmit="return confirm(<%= JSON.stringify(t('admin.confirmDeleteCommand')) %>)">
+                      <button class="px-3 py-1.5 rounded-lg border border-red-100 text-xs font-semibold text-red-500 hover:bg-red-50 transition"><%= t('common.delete') %></button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
+</div>
+
+<script>
+(function () {
+  // remember which category blocks are collapsed, so a save/delete reload keeps the same view
+  var STATE_KEY = 'admin-nav-collapse';
+  var state = {};
+  try { state = JSON.parse(sessionStorage.getItem(STATE_KEY) || '{}') || {}; } catch (e) { state = {}; }
+
+  function saveState() {
+    try { sessionStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ }
+  }
+
+  function applyCollapse(btn, body, collapsed) {
+    body.classList.toggle('hidden', collapsed);
+    btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    var svg = btn.querySelector('svg');
+    if (svg) svg.style.transform = collapsed ? '' : 'rotate(90deg)';
+  }
+
+  document.querySelectorAll('.collapse-toggle[data-collapse]').forEach(function (btn) {
+    var body = document.getElementById(btn.getAttribute('data-collapse'));
+    if (!body) return;
+    // restore the remembered state on load
+    if (state[body.id]) applyCollapse(btn, body, true);
+
+    btn.addEventListener('click', function () {
+      var collapsed = !body.classList.contains('hidden');
+      applyCollapse(btn, body, collapsed);
+      if (collapsed) state[body.id] = true; else delete state[body.id];
+      saveState();
+    });
+  });
+
+  // remember the scroll position before a delete/save submit, restore it only for that reload
+  var SCROLL_KEY = 'admin-nav-restore';
+  document.querySelectorAll('form[action^="/admin/nav-sites"], form[action^="/admin/nav-categories"]').forEach(function (form) {
+    form.addEventListener('submit', function () {
+      try { sessionStorage.setItem(SCROLL_KEY, String(window.scrollY)); } catch (e) { /* ignore */ }
+    });
+  });
+  if (!window.location.hash) {
+    var pending = null;
+    try { pending = sessionStorage.getItem(SCROLL_KEY); } catch (e) { pending = null; }
+    // only restore when this load follows our own submit — not when arriving from the sidebar
+    if (pending !== null) {
+      try { sessionStorage.removeItem(SCROLL_KEY); } catch (e) { /* ignore */ }
+      var saved = parseInt(pending, 10) || 0;
+      if (saved > 0) window.scrollTo(0, saved);
+    }
+  }
+
+  document.querySelectorAll('.js-batch-all').forEach(function (toggle) {
+    var batchId = toggle.getAttribute('data-batch');
+    var boxes = Array.prototype.slice.call(document.querySelectorAll('.js-batch-check[data-batch="' + batchId + '"]'));
+    var counter = document.querySelector('.js-batch-count[data-batch="' + batchId + '"]');
+
+    function refresh() {
+      var checked = boxes.filter(function (box) { return box.checked; }).length;
+      toggle.checked = boxes.length > 0 && checked === boxes.length;
+      toggle.indeterminate = checked > 0 && checked < boxes.length;
+      if (counter) {
+        var label = counter.getAttribute('data-label') || '{n}';
+        counter.textContent = checked ? label.replace('{n}', checked) : '';
+      }
+    }
+
+    toggle.addEventListener('change', function () {
+      boxes.forEach(function (box) { box.checked = toggle.checked; });
+      refresh();
+    });
+    boxes.forEach(function (box) { box.addEventListener('change', refresh); });
+    refresh();
+  });
+})();
+</script>
+
+<%- include('partials/foot') %>

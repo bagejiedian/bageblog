@@ -1,0 +1,174 @@
+<%- include('partials/head', { active: 'blog', title: t('admin.blogTitle') }) %>
+
+<div class="max-w-6xl mx-auto px-4 py-8">
+  <div class="mb-6">
+    <h1 class="text-2xl font-black text-ink"><%= t('admin.blogTitle') %></h1>
+    <p class="text-sm text-gray-500 mt-1"><%= t('admin.blogHint') %></p>
+  </div>
+
+  <% if (typeof flash !== 'undefined' && flash) { %>
+    <div class="mb-4 px-4 py-3 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-sm"><%= flash %></div>
+  <% } %>
+
+  <details class="bg-white rounded-xl border border-gray-200 mb-8">
+    <summary class="px-4 py-3 cursor-pointer font-bold text-ink"><%= t('admin.blogSidebarModule') %></summary>
+    <form action="/admin/blog/sidebar" method="post" enctype="multipart/form-data" class="px-4 pb-4 grid gap-4 md:grid-cols-2">
+      <p class="md:col-span-2 text-xs text-gray-400 -mt-2"><%= t('admin.blogSidebarHint') %></p>
+      <div class="flex flex-wrap items-center gap-4 md:col-span-2">
+        <label class="inline-flex items-center gap-2 text-sm text-body">
+          <input type="checkbox" name="enabled" value="1" <%= sidebarModule.enabled ? 'checked' : '' %> />
+          <%= t('admin.blogSidebarEnabled') %>
+        </label>
+        <label class="inline-flex items-center gap-2 text-sm text-body">
+          <%= t('admin.blogSidebarType') %>
+          <select name="type" class="px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm">
+            <option value="vps" <%= sidebarModule.type !== 'ad' ? 'selected' : '' %>><%= t('admin.blogSidebarTypeVps') %></option>
+            <option value="ad" <%= sidebarModule.type === 'ad' ? 'selected' : '' %>><%= t('admin.blogSidebarTypeAd') %></option>
+          </select>
+        </label>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-body mb-1"><%= t('admin.blogSidebarTitle') %> (ZH)</label>
+        <input type="text" name="title_zh" value="<%= sidebarModule.title_zh %>" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal/40" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-body mb-1"><%= t('admin.blogSidebarTitle') %> (EN)</label>
+        <input type="text" name="title_en" value="<%= sidebarModule.title_en %>" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal/40" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-body mb-1"><%= t('admin.blogSidebarText') %> (ZH)</label>
+        <textarea name="text_zh" rows="3" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm resize-y focus:outline-none focus:ring-2 focus:ring-teal/40"><%= sidebarModule.text_zh %></textarea>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-body mb-1"><%= t('admin.blogSidebarText') %> (EN)</label>
+        <textarea name="text_en" rows="3" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm resize-y focus:outline-none focus:ring-2 focus:ring-teal/40"><%= sidebarModule.text_en %></textarea>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-body mb-1"><%= t('admin.blogSidebarImage') %> URL</label>
+        <input type="text" name="image" value="<%= sidebarModule.image %>" placeholder="/uploads/... 或 https://..." class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg font-mono text-xs focus:outline-none focus:ring-2 focus:ring-teal/40" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-body mb-1"><%= t('admin.blogSidebarImage') %> ↑</label>
+        <input type="file" name="sidebar_image" accept="image/png,image/jpeg,image/gif,image/webp" class="block w-full text-xs text-gray-500 file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-gray-100 file:text-body file:text-xs file:font-semibold hover:file:bg-gray-200" />
+        <% if (sidebarModule.image) { %>
+          <img src="<%= sidebarModule.image %>" alt="" class="mt-2 h-16 rounded-lg border border-gray-100 object-cover" />
+        <% } %>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-body mb-1"><%= t('admin.blogSidebarUrl') %></label>
+        <input type="url" name="url" value="<%= sidebarModule.url %>" placeholder="https://..." class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg font-mono text-xs focus:outline-none focus:ring-2 focus:ring-teal/40" />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-sm font-medium text-body mb-1"><%= t('admin.blogSidebarButton') %> (ZH)</label>
+          <input type="text" name="button_zh" value="<%= sidebarModule.button_zh %>" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal/40" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-body mb-1"><%= t('admin.blogSidebarButton') %> (EN)</label>
+          <input type="text" name="button_en" value="<%= sidebarModule.button_en %>" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal/40" />
+        </div>
+      </div>
+      <div class="md:col-span-2">
+        <button type="submit" class="px-4 py-2 rounded-lg bg-teal text-white text-sm font-semibold hover:bg-teal-hover"><%= t('common.save') %></button>
+      </div>
+    </form>
+  </details>
+
+  <!-- quick cards -->
+  <section class="bg-white rounded-xl border border-gray-200 overflow-hidden mb-8">
+    <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100">
+      <h2 class="font-bold text-ink"><%= t('admin.blogCards') %></h2>
+      <a href="/admin/blog/cards/new" class="inline-flex items-center px-3 py-1.5 bg-teal text-white text-sm font-semibold rounded-lg hover:bg-teal-hover transition">+ <%= t('admin.newBlogCard') %></a>
+    </div>
+    <% if (cards && cards.length) { %>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 text-gray-500 text-left">
+            <tr>
+              <th class="px-4 py-3 font-semibold w-14"><%= t('admin.blogIcon') %></th>
+              <th class="px-4 py-3 font-semibold"><%= t('admin.blogLabelZh') %></th>
+              <th class="px-4 py-3 font-semibold"><%= t('admin.blogLabelEn') %></th>
+              <th class="px-4 py-3 font-semibold"><%= t('admin.blogUrl') %></th>
+              <th class="px-4 py-3 font-semibold w-20"><%= t('admin.blogColor') %></th>
+              <th class="px-4 py-3 font-semibold w-16"><%= t('admin.blogSort') %></th>
+              <th class="px-4 py-3 font-semibold w-16"><%= t('admin.blogEnabled') %></th>
+              <th class="px-4 py-3 font-semibold w-28 text-right"><%= t('admin.actions') %></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            <% cards.forEach(function(c){ %>
+              <tr class="hover:bg-gray-50">
+                <td class="px-4 py-3 text-lg"><%= c.icon %></td>
+                <td class="px-4 py-3 font-medium text-ink"><%= c.label_zh %></td>
+                <td class="px-4 py-3 text-gray-600"><%= c.label_en %></td>
+                <td class="px-4 py-3 text-gray-500 font-mono text-xs truncate max-w-[14rem]"><%= c.url %></td>
+                <td class="px-4 py-3"><span class="inline-block w-6 h-4 rounded bg-<%= c.color %>-500"></span></td>
+                <td class="px-4 py-3 text-gray-500"><%= c.sort %></td>
+                <td class="px-4 py-3">
+                  <% if (c.enabled) { %><span class="text-emerald-600">✓</span><% } else { %><span class="text-gray-300">—</span><% } %>
+                </td>
+                <td class="px-4 py-3 text-right">
+                  <a href="/admin/blog/cards/<%= c.id %>/edit" class="text-teal hover:text-teal-hover font-medium mr-3"><%= t('common.edit') %></a>
+                  <form action="/admin/blog/cards/<%= c.id %>/delete" method="post" class="inline" onsubmit="return confirm('<%= t('admin.confirmDeleteBlog') %>');">
+                    <button type="submit" class="text-red-500 hover:text-red-600 font-medium"><%= t('common.delete') %></button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <p class="text-center text-gray-400 py-10"><%= t('admin.noBlogCards') %></p>
+    <% } %>
+  </section>
+
+  <!-- left menu -->
+  <section class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+    <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100">
+      <h2 class="font-bold text-ink"><%= t('admin.blogMenu') %></h2>
+      <a href="/admin/blog/menu/new" class="inline-flex items-center px-3 py-1.5 bg-teal text-white text-sm font-semibold rounded-lg hover:bg-teal-hover transition">+ <%= t('admin.newBlogMenu') %></a>
+    </div>
+    <% if (menu && menu.length) { %>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 text-gray-500 text-left">
+            <tr>
+              <th class="px-4 py-3 font-semibold w-14"><%= t('admin.blogIcon') %></th>
+              <th class="px-4 py-3 font-semibold"><%= t('admin.blogLabelZh') %></th>
+              <th class="px-4 py-3 font-semibold"><%= t('admin.blogLabelEn') %></th>
+              <th class="px-4 py-3 font-semibold"><%= t('admin.blogUrl') %></th>
+              <th class="px-4 py-3 font-semibold w-16"><%= t('admin.blogSort') %></th>
+              <th class="px-4 py-3 font-semibold w-16"><%= t('admin.blogEnabled') %></th>
+              <th class="px-4 py-3 font-semibold w-28 text-right"><%= t('admin.actions') %></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            <% menu.forEach(function(m){ %>
+              <tr class="hover:bg-gray-50">
+                <td class="px-4 py-3 text-lg"><%= m.icon %></td>
+                <td class="px-4 py-3 font-medium text-ink"><%= m.label_zh %></td>
+                <td class="px-4 py-3 text-gray-600"><%= m.label_en %></td>
+                <td class="px-4 py-3 text-gray-500 font-mono text-xs truncate max-w-[14rem]"><%= m.url %></td>
+                <td class="px-4 py-3 text-gray-500"><%= m.sort %></td>
+                <td class="px-4 py-3">
+                  <% if (m.enabled) { %><span class="text-emerald-600">✓</span><% } else { %><span class="text-gray-300">—</span><% } %>
+                </td>
+                <td class="px-4 py-3 text-right">
+                  <a href="/admin/blog/menu/<%= m.id %>/edit" class="text-teal hover:text-teal-hover font-medium mr-3"><%= t('common.edit') %></a>
+                  <form action="/admin/blog/menu/<%= m.id %>/delete" method="post" class="inline" onsubmit="return confirm('<%= t('admin.confirmDeleteBlog') %>');">
+                    <button type="submit" class="text-red-500 hover:text-red-600 font-medium"><%= t('common.delete') %></button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <p class="text-center text-gray-400 py-10"><%= t('admin.noBlogMenu') %></p>
+    <% } %>
+  </section>
+</div>
+
+<%- include('partials/foot') %>

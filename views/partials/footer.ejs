@@ -1,0 +1,30 @@
+  </main>
+
+  <footer class="mt-20 border-t border-gray-100 bg-white">
+    <div class="max-w-6xl mx-auto px-4 py-10">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-2 font-black text-ink">
+          <% if (settings.site_icon) { %>
+            <img src="<%= settings.site_icon %>" alt="" class="w-6 h-6 object-contain" />
+          <% } else { %>
+            <span class="text-xl">🐦</span>
+          <% } %>
+          <span><%= pick(settings,'site_name') %></span>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-4 text-sm text-gray-500">
+          <% socialNav.concat(footerNav).forEach(function(item){ %>
+            <a href="<%= item.url %>" <% if (item.target_blank) { %>target="_blank" rel="noopener noreferrer"<% } %> class="inline-flex items-center gap-1.5 hover:text-teal">
+              <% if (item.icon) { %><%- include('nav-icon', { icon: item.icon, size: 15 }) %><% } %>
+              <span><%= pick(item, 'label') %></span>
+            </a>
+          <% }) %>
+        </div>
+      </div>
+      <p class="mt-6 text-center text-xs text-gray-400">
+        © <%= new Date().getFullYear() %> <%= pick(settings,'site_name') %>. <%= t('footer.rights') %>
+        <span class="mx-1">·</span> <%= t('footer.tagline') %>
+      </p>
+    </div>
+  </footer>
+</body>
+</html>
